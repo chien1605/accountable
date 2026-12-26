@@ -1,0 +1,82 @@
+/* C: the working day first. Icon rail, airy figures, the follow-up list always in view. */
+body { display: grid; grid-template-columns: 96px minmax(0, 1fr); min-height: 100vh; }
+nav { padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.brand { margin-bottom: 18px; }
+.brand svg { width: 44px; height: 44px; }
+nav a { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 80px; padding: 10px 0 8px; border-radius: 16px; font-size: 11px; font-weight: 600; color: var(--muted); }
+nav a.on { background: var(--ink); color: #fff; }
+nav a.on .icon { color: var(--green); }
+main { display: flex; flex-direction: column; gap: 16px; padding: 22px 22px 24px 8px; min-width: 0; }
+h1 { font-size: 30px; }
+.lede { font-size: 15.5px; color: var(--muted); margin-top: 2px; }
+.card { background: #fff; border-radius: 16px; padding: 18px 20px; min-width: 0; box-shadow: var(--lift); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; align-items: start; }
+.left, .rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; }
+.strip > div { padding: 12px 14px; border-radius: 12px; background: var(--wash); }
+.strip div > span { font-size: 12.5px; color: var(--muted); }
+.strip strong { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.06em; margin: 2px 0; }
+.strip .warn { background: var(--alert-tint); }
+.strip .warn strong, .strip .warn > span { color: var(--alert-ink); }
+.two { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+
+.lanes { margin-top: 8px; }
+.lane { display: grid; grid-template-columns: 88px minmax(0, 1fr) 116px; gap: 14px; align-items: center; margin-top: 10px; }
+.lane > b { font-weight: 600; font-size: 13px; }
+.lane .track { display: flex; gap: 2px; height: 40px; }
+.lane .track i { border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; min-width: 0; overflow: hidden; }
+.lane .fig { text-align: right; line-height: 1.25; }
+.lane .fig b { font-size: 14px; }
+.lane .fig span { display: block; font-size: 11.5px; color: var(--muted); }
+
+.steps { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.step { display: grid; grid-template-columns: 82px minmax(0, 1fr) 62px; gap: 10px; align-items: center; font-size: 13px; }
+.step .bar { height: 30px; display: flex; justify-content: center; }
+.step .bar i { display: block; height: 100%; border-radius: 8px; }
+.step .num { text-align: right; font-weight: 700; }
+
+.group { margin-top: 14px; }
+.group h3 { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.group.overdue h3 { color: var(--alert-ink); }
+.task { display: flex; gap: 11px; align-items: center; padding: 9px 11px; border-radius: 12px; background: var(--wash); margin-top: 6px; }
+.overdue .task { background: var(--alert-tint); }
+.task b { display: block; font-weight: 600; font-size: 13.5px; }
+.sub { display: block; font-size: 12.5px; color: var(--muted); }
+.task time { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.overdue time { color: var(--alert-ink); }
+.tick { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--mist); background: #fff; display: grid; place-items: center; color: transparent; flex: none; }
+.tick:hover { color: #04A77D; border-color: #04A77D; }
+
+.events { margin-top: 6px; }
+.event { display: flex; gap: 11px; align-items: flex-start; padding: 8px 0; }
+.event b { display: block; font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+.event .mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--page); flex: none; }
+
+/* Pipeline */
+main.pipeline { padding: 20px 16px 12px 4px; gap: 14px; }
+.forecast { padding: 16px 18px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 30px; align-items: center; }
+.forecast span.cap { display: block; font-size: 12.5px; color: var(--muted); }
+.forecast strong { font-size: 28px; font-weight: 700; letter-spacing: -.06em; }
+.share { display: flex; gap: 3px; height: 50px; }
+.share div { border-radius: 10px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1.25; font-size: 12px; font-weight: 600; }
+.share .num { font-size: 14px; font-weight: 700; }
+.board { gap: 10px; }
+.col { background: #fff; border-radius: 16px; padding: 8px; box-shadow: var(--lift); }
+.colhead { padding: 7px 8px 10px; border-radius: 12px; }
+.colhead h2 { font-size: 14px; }
+.colhead strong { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.055em; margin-top: 4px; }
+.colhead small { display: block; font-size: 12px; color: var(--muted); }
+.add { width: 24px; height: 24px; border-radius: 7px; background: #fff; display: grid; place-items: center; }
+.cards { gap: 5px; margin-top: 6px; }
+.col:has(.drop) .cards { overflow: visible; }
+.deal { border-radius: 12px; padding: 9px 10px; background: var(--wash); }
+.deal .top { gap: 8px; align-items: flex-start; }
+.deal .top b { display: block; font-weight: 600; font-size: 13px; line-height: 1.3; }
+.deal .top span.sub { font-size: 11.5px; line-height: 1.35; }
+.deal .foot { margin-top: 7px; font-size: 11.5px; gap: 4px; color: var(--muted); }
+.deal .foot .value { color: var(--ink); font-size: 13px; font-weight: 700; }
+.deal.late { background: var(--alert-tint); }
+.deal.late .when { color: var(--alert-ink); font-weight: 700; }
+.drop { height: 80px; }
+.drop .deal { background: #fff; }

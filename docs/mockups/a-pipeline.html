@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A: Pipeline</title>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/a.css">
+</head>
+<body class="board-page">
+<nav></nav>
+<main class="pipeline">
+  <header class="between"><h1>Pipeline</h1><div class="sums" id="sums"></div></header>
+  <div class="board" id="board"></div>
+</main>
+<script src="shared/data.js"></script>
+<script src="shared/ui.js"></script>
+<script>
+const T = M.totals, $ = id => document.getElementById(id), { icon, avatar } = UI;
+document.querySelector("nav").innerHTML = `<div class="brand">${UI.logo("#073B4C", "#06D6A0", "#FFC145")}Accountable</div>${UI.nav("a", "Pipeline")}<q>Know what to do next.</q>`;
+$("sums").innerHTML = `<div><span>Open deals</span><strong class="num">${M.big(T.openValue)}</strong></div>
+  <div><span>Expected revenue</span><strong class="num">${M.big(T.openExpected)}</strong></div>`;
+
+const card = (d, s) => `<div class="deal ${M.isLate(d) ? "late" : ""}">
+  <div class="row org">${avatar(d.org, { size: 22, square: true })}<span class="cut">${d.org}</span></div>
+  <b>${d.name}</b><strong class="num">${M.money(d.value)}</strong>
+  <div class="between foot"><span class="row when">${icon(M.isLate(d) ? "clock" : "calendar", 13)}${M.isLate(d) ? "Late, " : ""}${M.date(d.close)}</span>
+    <span class="row">${UI.ring(d.p, s.fill, 17, 3)}<span class="num">${d.p}%</span></span></div></div>`;
+
+const dragged = "Claims dashboard";
+$("board").innerHTML = M.byStage.map(s => `<section class="col">
+  <header class="colhead">
+    <div class="between"><div class="row"><i class="dot" style="background:${s.fill}"></i><h2>${s.name}</h2><span class="count">${s.deals.length}</span></div>
+      <button class="add" aria-label="Add deal to ${s.name}">${icon("plus", 15)}</button></div>
+    <strong class="num">${M.money(s.total)}</strong><small>${M.money(s.expected)} expected</small>
+    <div class="meter"><i style="width:${s.total ? s.expected / s.total * 100 : 0}%;background:${s.fill}"></i></div>
+  </header>
+  <ul class="cards">${s.deals.filter(d => d.name !== dragged).map(d => `<li>${card(d, s)}</li>`).join("")}
+    ${s.name === "Negotiation" ? `<li class="drop">${card(M.deals.find(d => d.name === dragged), M.stage("Proposal"))}</li>` : ""}</ul>
+</section>`).join("");
+</script>
+</body>
+</html>
