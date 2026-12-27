@@ -102,9 +102,14 @@ export function StatCards({ data }: { data: Dashboard }) {
         value={<span className={overdue.length ? "alarm" : undefined}>{overdue.length}</span>}
       >
         <span>
-          {overdue.length
-            ? `Oldest due ${formatDate(overdue[0].follow_up_date!)}`
-            : "Nothing overdue"}
+          {overdue.length ? (
+            <>
+              Oldest <span className="when-wide">was </span>due{" "}
+              {formatDate(overdue[0].follow_up_date!)}
+            </>
+          ) : (
+            "Nothing overdue"
+          )}
         </span>
         <span className="faces">
           {names.slice(0, 3).map((name) => (

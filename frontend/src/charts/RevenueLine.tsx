@@ -11,8 +11,8 @@ function LatestDot({ cx, cy, value }: { cx: number; cy: number; value: number })
     <g>
       <circle cx={cx} cy={cy} r={11} fill={LINE} opacity={0.18} />
       <circle cx={cx} cy={cy} r={5.5} fill={LINE} stroke="#fff" strokeWidth={2.5} />
-      <rect x={cx - 48} y={cy - 38} width={66} height={23} rx={7} fill="#073b4c" />
-      <text x={cx - 15} y={cy - 22} textAnchor="middle" fill="#fff" className="chart-figure">
+      <rect x={cx - 33} y={cy - 36} width={66} height={23} rx={7} fill="#073b4c" />
+      <text x={cx} y={cy - 20} textAnchor="middle" fill="#fff" className="chart-figure">
         {shortMoney(value)}
       </text>
     </g>
@@ -25,7 +25,7 @@ export function RevenueLine({ months }: { months: MonthWon[] }) {
       className="chart"
       responsive
       data={months}
-      margin={{ top: 40, right: 22, bottom: 0, left: 0 }}
+      margin={{ top: 38, right: 16, bottom: 0, left: 0 }}
       title="Revenue won per month"
     >
       <defs>
@@ -35,9 +35,21 @@ export function RevenueLine({ months }: { months: MonthWon[] }) {
         </linearGradient>
       </defs>
       <CartesianGrid vertical={false} stroke="#e9eff1" />
-      <XAxis dataKey="month" tickFormatter={monthName} tickLine={false} axisLine={false} interval={0} />
+      {/* A band for each month, so that points sit in the middle of theirs. */}
+      <XAxis
+        dataKey="month"
+        scale="band"
+        height={26}
+        tickMargin={6}
+        tick={{ fill: "var(--muted)" }}
+        tickFormatter={monthName}
+        tickLine={false}
+        axisLine={false}
+        interval={0}
+      />
       {/* With nothing won yet, a scale up to $1k rather than up to $4. */}
       <YAxis
+        tick={{ fill: "var(--muted)" }}
         tickFormatter={shortMoney}
         tickLine={false}
         axisLine={false}
@@ -45,7 +57,7 @@ export function RevenueLine({ months }: { months: MonthWon[] }) {
         domain={months.some((month) => month.revenue) ? undefined : [0, 1000]}
       />
       <Tooltip
-        cursor={{ stroke: "#cdd8db" }}
+        cursor={false}
         content={<ChartTip format={(month) => money(month.revenue)} />}
       />
       <Area
@@ -54,6 +66,9 @@ export function RevenueLine({ months }: { months: MonthWon[] }) {
         stroke={LINE}
         strokeWidth={3}
         fill="url(#revenue-fill)"
+        // The gradient sets how faint it is. Recharts would fade it further.
+        fillOpacity={1}
+        activeDot={false}
         dot={({ key, index, cx, cy, payload }) =>
           index === months.length - 1 ? (
             <LatestDot key={key} cx={cx!} cy={cy!} value={payload.revenue} />

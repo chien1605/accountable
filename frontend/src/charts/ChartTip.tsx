@@ -13,8 +13,7 @@ export function ChartTip({ active, payload, format }: Props) {
   if (!active || !month) return null;
   return (
     <div className="chart-tip">
-      {monthName(month.month)} {month.month.slice(0, 4)}
-      <strong className="num">{format(month)}</strong>
+      {monthName(month.month)}: {format(month)}
     </div>
   );
 }

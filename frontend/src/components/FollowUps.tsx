@@ -40,7 +40,7 @@ export function FollowUps({ followUps }: { followUps: FollowUp[] }) {
           .
         </p>
       ) : (
-        <ul className="tasks">
+        <ul>
           {followUps.map((followUp) => {
             const Icon = ICONS[followUp.type];
             return (

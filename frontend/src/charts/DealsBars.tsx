@@ -1,6 +1,6 @@
-import { Bar, BarChart, LabelList, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, Tooltip, XAxis, YAxis } from "recharts";
 import type { MonthWon } from "../api/types";
-import { monthName, plural } from "../lib/format";
+import { monthName } from "../lib/format";
 import { ChartTip } from "./ChartTip";
 
 export function DealsBars({ months }: { months: MonthWon[] }) {
@@ -9,19 +9,32 @@ export function DealsBars({ months }: { months: MonthWon[] }) {
     ...month,
     fill: i === months.length - 1 ? "#0c6a8a" : "#a9d5e3",
   }));
+  const most = Math.max(...months.map((month) => month.count));
   return (
     <BarChart
       className="chart bars"
       responsive
       data={data}
-      margin={{ top: 24, right: 0, bottom: 0, left: 0 }}
+      margin={{ top: 24, right: 6, bottom: 0, left: 6 }}
+      barCategoryGap="18%"
       title="Deals won per month"
     >
-      <XAxis dataKey="month" tickFormatter={monthName} tickLine={false} axisLine={false} interval={0} />
-      <YAxis hide domain={[0, "dataMax"]} />
+      {/* A line at none and one at the best month. */}
+      <CartesianGrid vertical={false} stroke="#e9eff1" />
+      <XAxis
+        dataKey="month"
+        height={26}
+        tickMargin={6}
+        tick={{ fill: "var(--muted)" }}
+        tickFormatter={monthName}
+        tickLine={false}
+        axisLine={false}
+        interval={0}
+      />
+      <YAxis hide domain={[0, "dataMax"]} ticks={most ? [0, most] : [0]} />
       <Tooltip
-        cursor={{ fill: "#f0f4f5" }}
-        content={<ChartTip format={(month) => `${plural(month.count, "deal")} won`} />}
+        cursor={false}
+        content={<ChartTip format={(month) => `${month.count} won`} />}
       />
       <Bar dataKey="count" radius={[7, 7, 0, 0]} maxBarSize={28}>
         <LabelList

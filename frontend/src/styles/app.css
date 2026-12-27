@@ -60,14 +60,19 @@ button {
 }
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px;
+  background: var(--white);
+}
+
+/* The links stay in view on a long page. */
+.sidebar-links {
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 22px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 22px 14px;
-  background: var(--white);
 }
 
 .brand {
@@ -637,13 +642,19 @@ button {
    drop library cannot handle one scrolling box inside another. */
 
 .page:has(> .pipeline) {
-  padding: 22px 16px 14px;
+  padding: 22px 20px 14px;
+}
+
+@media (max-width: 1360px) {
+  .page:has(> .pipeline) {
+    padding-inline: 16px;
+  }
 }
 
 .pipeline {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   height: calc(100vh - 36px);
   min-width: 998px;
 }
@@ -653,10 +664,11 @@ button {
 }
 
 .currency {
-  margin-right: 1px;
-  font-size: 0.7em;
+  margin-right: 0.08em;
+  font-size: 0.62em;
   font-weight: 500;
-  color: var(--muted);
+  vertical-align: 0.34em;
+  opacity: 0.55;
 }
 
 .sums {
@@ -743,7 +755,7 @@ button {
 .column-value {
   display: block;
   margin-top: 8px;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.05em;
 }
@@ -784,13 +796,14 @@ button {
   margin-bottom: 8px;
 }
 
-.cards [data-rfd-placeholder-context-id] {
+/* Outlined where the card would land, not in the column it came from. */
+.cards.target [data-rfd-placeholder-context-id] {
   border: 2px dashed #93aeb7;
   border-radius: 14px;
 }
 
 .deal {
-  padding: 9px 11px;
+  padding: 9px 12px;
   border-radius: 14px;
   background: var(--white);
   box-shadow: 0 1px 2px rgba(7, 59, 76, 0.08);
@@ -890,6 +903,10 @@ button {
     height: 24px;
   }
 
+  .column-value {
+    font-size: 20px;
+  }
+
   .deal {
     padding-inline: 9px;
   }
@@ -959,6 +976,7 @@ button {
 }
 
 .stat {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 164px;
@@ -1034,6 +1052,21 @@ button {
   flex: 1;
 }
 
+.spark {
+  width: 92px;
+  height: 36px;
+}
+
+@container (max-width: 215px) {
+  .spark {
+    width: 68px;
+  }
+
+  .when-wide {
+    display: none;
+  }
+}
+
 .split {
   display: flex;
   gap: 2px;
@@ -1085,13 +1118,27 @@ button {
   font-size: 11.5px;
 }
 
+.panel > .chart {
+  margin-top: 4px;
+}
+
+.chart .recharts-yAxis-tick-labels text {
+  font-family: var(--mono);
+}
+
 .chart text {
   fill: var(--muted);
 }
 
 /* Twelve month names in a narrow panel. */
-.chart.bars {
-  font-size: 10.5px;
+.dashboard > .span-4 {
+  container-type: inline-size;
+}
+
+@container (max-width: 300px) {
+  .chart.bars {
+    font-size: 10.5px;
+  }
 }
 
 .chart text.chart-figure,
@@ -1105,19 +1152,29 @@ button {
   fill: var(--white);
 }
 
-.chart-tip {
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--white);
-  box-shadow: var(--lift);
-  font-size: 12.5px;
-  color: var(--muted);
+/* Only this month's count is bold. */
+.chart.bars .recharts-label-list text {
+  font-weight: 500;
 }
 
-.chart-tip strong {
-  display: block;
-  font-size: 15px;
-  color: var(--ink);
+.chart.bars .recharts-label-list text:last-of-type {
+  font-weight: 700;
+}
+
+.chart-tip {
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--white);
+}
+
+.chart-tip.floating {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
 }
 
 .by-stage {
@@ -1158,21 +1215,15 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding-top: 4px;
   pointer-events: none;
   font-size: 12.5px;
   color: var(--muted);
 }
 
 .donut-middle strong {
-  font-size: 22px;
+  font-size: 23px;
   color: var(--ink);
-}
-
-/* A smaller ring, so a smaller figure inside it. */
-@container (max-width: 400px) {
-  .donut-middle strong {
-    font-size: 18px;
-  }
 }
 
 .by-stage ul {
@@ -1187,8 +1238,8 @@ button {
   display: grid;
   grid-template-columns: 10px 1fr auto;
   align-items: center;
-  column-gap: 8px;
-  padding: 7px 8px;
+  column-gap: 10px;
+  padding: 7px 10px;
   border-radius: 10px;
   background: var(--wash);
 }
@@ -1203,6 +1254,18 @@ button {
   color: var(--muted);
 }
 
+/* A narrow panel: a smaller ring, so a smaller figure inside it, and a tighter list. */
+@container (max-width: 400px) {
+  .donut-middle strong {
+    font-size: 18px;
+  }
+
+  .by-stage li {
+    column-gap: 8px;
+    padding-inline: 8px;
+  }
+}
+
 .funnel {
   margin-top: 14px;
 }
@@ -1214,7 +1277,8 @@ button {
 }
 
 .funnel-row.names {
-  margin-bottom: 14px;
+  padding-top: 4px;
+  margin-bottom: 23px;
   font-size: 13px;
   font-weight: 600;
 }
@@ -1232,7 +1296,11 @@ button {
 
 .funnel-shapes {
   position: relative;
-  margin-bottom: 14px;
+  margin-bottom: 11px;
+}
+
+.funnel-row:last-child {
+  padding-bottom: 2px;
 }
 
 .funnel-shapes svg {
@@ -1245,7 +1313,10 @@ button {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  padding: 2px 8px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 22px;
   border-radius: 999px;
   background: var(--white);
   font-size: 11.5px;
@@ -1253,10 +1324,6 @@ button {
 }
 
 /* Follow-ups and recent activity */
-
-.tasks {
-  margin-top: 6px;
-}
 
 .task {
   display: flex;
@@ -1285,8 +1352,8 @@ button {
 
 .tick:hover,
 .tick:focus-visible {
-  border-color: var(--sea-green-ink);
-  color: var(--sea-green-ink);
+  border-color: #04a77d;
+  color: #04a77d;
 }
 
 .face {
@@ -1297,7 +1364,7 @@ button {
 .face-kind {
   position: absolute;
   right: -6px;
-  bottom: -3px;
+  bottom: -5px;
   display: grid;
   place-items: center;
   width: 17px;
@@ -1354,8 +1421,8 @@ button {
 .threaded .event:not(:last-child)::before {
   content: "";
   position: absolute;
-  top: 37px;
-  bottom: -5px;
+  top: 41px;
+  bottom: -1px;
   left: 15px;
   width: 2px;
   background: var(--page);

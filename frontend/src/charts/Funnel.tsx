@@ -1,4 +1,5 @@
 // The one chart drawn by hand: Recharts' funnel only runs from top to bottom.
+import { type MouseEvent, useState } from "react";
 import type { FunnelStep } from "../api/types";
 import { money, plural, shortMoney } from "../lib/format";
 import { STAGE_COLOURS } from "../lib/stages";
@@ -7,6 +8,8 @@ import { STAGE_COLOURS } from "../lib/stages";
 const WIDTH = 1000;
 const HEIGHT = 100;
 const GAP = 5;
+
+type Tip = { text: string; style: { top: number; left?: number; right?: number } };
 
 /** One stage: level for half its width, then narrowing to the height of the next. */
 function shape(i: number, slot: number, from: number, to: number): string {
@@ -30,6 +33,17 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
   const half = (step: FunnelStep) => ((step.value / most) * HEIGHT) / 2;
   const slot = WIDTH / steps.length;
   const columns = { gridTemplateColumns: `repeat(${steps.length}, 1fr)` };
+  const [tip, setTip] = useState<Tip | null>(null);
+
+  /** Shows a line of text beside the pointer, to its left near the right of the window. */
+  const explain = (text: string) => ({
+    onMouseMove: ({ clientX, clientY }: MouseEvent) => {
+      const width = document.documentElement.clientWidth;
+      const side = clientX > width - 280 ? { right: width - clientX + 14 } : { left: clientX + 14 };
+      setTip({ text, style: { ...side, top: clientY - 36 } });
+    },
+    onMouseLeave: () => setTip(null),
+  });
 
   return (
     <div className="funnel">
@@ -45,9 +59,8 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
               key={step.stage}
               d={shape(i, slot, half(step), half(steps[i + 1] ?? step))}
               fill={STAGE_COLOURS[step.stage].fill}
-            >
-              <title>{`${step.stage}: ${money(step.value)}, ${plural(step.count, "deal")}`}</title>
-            </path>
+              {...explain(`${step.stage}: ${money(step.value)}, ${plural(step.count, "deal")}`)}
+            />
           ))}
         </svg>
         {steps.slice(1).map((step, i) => {
@@ -59,7 +72,7 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
               key={step.stage}
               className="share num"
               style={{ left: `${((i + 1) * 100) / steps.length}%` }}
-              title={`${share}% of the value at ${before.stage} reached ${step.stage}`}
+              {...explain(`${share}% of ${before.stage} value reached ${step.stage}`)}
             >
               {share}%
             </span>
@@ -75,6 +88,11 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
           </li>
         ))}
       </ol>
+      {tip && (
+        <div className="chart-tip floating" style={tip.style}>
+          {tip.text}
+        </div>
+      )}
     </div>
   );
 }

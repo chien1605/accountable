@@ -10,8 +10,7 @@ function StageTip({ active, payload }: TipProps) {
   if (!active || !stage) return null;
   return (
     <div className="chart-tip">
-      {stage.stage}
-      <strong className="num">{money(stage.value)}</strong>
+      {stage.stage}: {money(stage.value)}
     </div>
   );
 }
@@ -27,7 +26,12 @@ export function StageDonut({ stages, total }: { stages: StageFigures[]; total: n
       {data.length === 0 ? (
         <div className="donut-empty" />
       ) : (
-        <PieChart className="chart" responsive title="Open pipeline by stage">
+        <PieChart
+          className="chart"
+          responsive
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          title="Open pipeline by stage"
+        >
           <Pie
             data={data}
             dataKey="value"

@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Kanban, LayoutDashboard, Users } from "lucide-react";
+import { Briefcase, Building2, LayoutDashboard, SquareKanban, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 
 const SECTIONS = [
@@ -6,7 +6,7 @@ const SECTIONS = [
   { to: "/organizations", label: "Organizations", icon: Building2 },
   { to: "/contacts", label: "Contacts", icon: Users },
   { to: "/deals", label: "Deals", icon: Briefcase },
-  { to: "/pipeline", label: "Pipeline", icon: Kanban },
+  { to: "/pipeline", label: "Pipeline", icon: SquareKanban },
 ];
 
 function Logo() {
@@ -30,16 +30,18 @@ export function Layout() {
   return (
     <div className="layout">
       <nav className="sidebar">
-        <div className="brand">
-          <Logo />
-          Accountable
+        <div className="sidebar-links">
+          <div className="brand">
+            <Logo />
+            Accountable
+          </div>
+          {SECTIONS.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end={to === "/"}>
+              <Icon size={19} aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
         </div>
-        {SECTIONS.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === "/"}>
-            <Icon size={19} aria-hidden="true" />
-            {label}
-          </NavLink>
-        ))}
         <p className="tagline">Know what to do next.</p>
       </nav>
       <main className="page">

@@ -3,10 +3,10 @@ import { Line, LineChart, YAxis } from "recharts";
 /** The shape of the last twelve months, beside a figure. */
 export function Sparkline({ values }: { values: number[] }) {
   return (
-    <div aria-hidden="true">
+    <div className="spark" aria-hidden="true">
       <LineChart
-        width={68}
-        height={36}
+        responsive
+        style={{ width: "100%", height: "100%" }}
         data={values.map((value) => ({ value }))}
         margin={{ top: 5, right: 5, bottom: 5, left: 5 }}
         accessibilityLayer={false}

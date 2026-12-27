@@ -31,8 +31,12 @@ export function Column({ stage, deals, onAdd }: Props) {
       </header>
       {/* The list fills the column, so a card can be dropped below the last one. */}
       <Droppable droppableId={stage}>
-        {(drop) => (
-          <ul className="cards" ref={drop.innerRef} {...drop.droppableProps}>
+        {(drop, over) => (
+          <ul
+            className={over.isDraggingOver ? "cards target" : "cards"}
+            ref={drop.innerRef}
+            {...drop.droppableProps}
+          >
             {deals.map((deal, index) => (
               <Draggable key={deal.id} draggableId={String(deal.id)} index={index}>
                 {(drag, snapshot) => (

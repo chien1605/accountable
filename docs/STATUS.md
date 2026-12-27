@@ -23,6 +23,8 @@ The MVP is built. All eight phases of `docs/plan.md` are done, but it is not sig
 - Phase 6, pipeline board: done. Cards drag between and within columns, totals change at once, a move that fails is undone, and late cards are marked. Success criterion 4 passes.
 - Phase 7, dashboard: done. The four figures, the charts, donut and funnel, follow-ups and recent activity. Success criteria 5 and 6 pass.
 - Phase 8, finish: done on Windows. Every screen compared with mockup A and the brand at 1280px and 1440px wide, empty and error states, and install and run from a clean copy of the files. `npm test` takes a screenshot of each screen into `test-results/screens/`.
+- Match to mockup A: dashboard and pipeline measured against the mockup in the browser and corrected (spacing, charts, tooltips, sidebar, drag outline). The sample data's follow-ups and recent activity still differ from the mockup's. Side-by-side pictures are in `docs/screenshots/`.
+- `npm test` now also runs while the app is running.
 
 ### Still to check
 
