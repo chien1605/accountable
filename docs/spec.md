@@ -168,6 +168,8 @@ Screens with nothing to show say so and offer the add button. A failed save show
 
 ### Look
 
+The dashboard and pipeline follow mockup A (`docs/mockups/a-dashboard.png` and `a-pipeline.png`). Beyond what is listed above, it shows the 12-month totals over the two charts, the change since last month and small graphics in the four figures, the pipeline by stage as a donut, and the share carried from each funnel stage to the next.
+
 - Page `#F0F4F5`; white panels with rounded corners, no outlines, no single-edge borders.
 - Text in Midnight `#073B4C`. Instrument Sans for headings and body, JetBrains Mono for numbers and money, Instrument Serif only for a short tagline.
 - Primary buttons Sea Green with Midnight text. Delete buttons in Raspberry.
