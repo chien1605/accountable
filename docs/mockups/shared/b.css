@@ -1,0 +1,84 @@
+/* B: confident colour. Midnight sidebar, figures on solid brand colours, the pipeline drawn deal by deal. */
+body { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+nav { background: var(--ink); color: var(--mist); padding: 26px 16px; display: flex; flex-direction: column; gap: 4px; }
+.brand { display: flex; align-items: center; gap: 11px; color: #fff; font-size: 21px; font-weight: 700; letter-spacing: -.02em; padding: 0 8px; }
+nav q { font: italic 18px "Instrument Serif", serif; padding: 8px 9px 26px; quotes: none; }
+nav a { display: flex; align-items: center; gap: 13px; padding: 12px 16px; border-radius: 14px; font-weight: 500; font-size: 15px; }
+nav a.on { background: var(--green); color: var(--ink); font-weight: 700; }
+main { display: flex; flex-direction: column; gap: 18px; padding: 28px 30px 30px; min-width: 0; }
+h1 { font-size: 36px; letter-spacing: -.035em; }
+h2 { font-size: 17px; }
+
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+.card { background: #fff; border-radius: 26px; padding: 24px 26px; min-width: 0; }
+.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; }
+.s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+
+.block { border-radius: 26px; padding: 22px 24px 18px; min-height: 188px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.block h2 { font-size: 15px; }
+.block strong { font-size: 38px; font-weight: 700; letter-spacing: -.065em; line-height: 1.15; margin: 8px 0 auto; }
+.block .foot { font-weight: 600; font-size: 13px; min-height: 46px; align-items: flex-end; }
+.block .badge { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .5); display: grid; place-items: center; }
+.block.deep { color: #fff; background: var(--alert-ink); }
+.block.deep .badge { background: rgba(255, 255, 255, .18); }
+.stack { display: flex; gap: 3px; height: 12px; width: 100%; margin-top: 8px; border-radius: 6px; overflow: hidden; }
+.faces { display: flex; }
+.faces .av { box-shadow: 0 0 0 3px var(--alert-ink); }
+.faces .av + .av { margin-left: -5px; }
+
+.headline { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; }
+.headline strong { font-size: 42px; font-weight: 700; letter-spacing: -.065em; }
+
+.tall { display: flex; flex-direction: column; }
+.map { flex: 1; display: flex; gap: 6px; min-height: 330px; margin-top: 16px; }
+.map > div { display: flex; flex-direction: column; min-width: 0; }
+.map header { padding: 0 4px 10px; }
+.map header b { display: block; font-size: 13px; }
+.map header span { font-size: 17px; font-weight: 700; letter-spacing: -.05em; }
+.tiles { flex: 1; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+.tile { border-radius: 9px; padding: 0 10px; display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; font-size: 12px; line-height: 1.3; }
+.tile b { font-weight: 600; }
+.narrow .tile { padding: 0 7px; font-size: 11.5px; line-height: 1.25; }
+.narrow .tile b { white-space: normal; }
+.tile .num { font-weight: 500; opacity: .85; }
+.funnel { height: 376px; margin-top: 16px; }
+
+.task { display: flex; align-items: center; gap: 13px; padding: 15px 14px; border-radius: 16px; background: var(--wash); margin-top: 8px; }
+.task.overdue { background: var(--alert-tint); }
+.task b, .event b { display: block; font-weight: 600; }
+.sub { display: block; font-size: 13px; color: var(--muted); }
+.done { width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.done:hover { background: var(--green); }
+.due { text-align: right; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.overdue .due { color: var(--alert-ink); }
+
+.event { display: flex; align-items: center; gap: 13px; padding: 6px 0; }
+.event .mark { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; flex: none; }
+.event time { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.events { margin-top: 8px; }
+
+/* Pipeline */
+main.pipeline { padding: 24px 20px 16px; gap: 20px; }
+.sums { display: flex; gap: 10px; }
+.sums div { border-radius: 18px; padding: 10px 22px; }
+.sums div > span { display: block; font-size: 12.5px; font-weight: 600; }
+.sums strong { font-size: 24px; font-weight: 700; letter-spacing: -.055em; }
+.board { gap: 10px; }
+.col { border-radius: 22px; padding: 7px; }
+.colhead { border-radius: 17px; padding: 12px 13px 13px; }
+.colhead h2 { font-size: 15px; }
+.colhead strong { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.06em; margin-top: 4px; }
+.colhead small { display: block; font-size: 12px; font-weight: 600; }
+.add { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; }
+.cards { gap: 7px; margin-top: 7px; }
+.col:has(.drop) .cards { overflow: visible; }
+.deal { background: #fff; border-radius: 16px; padding: 9px 13px; box-shadow: 0 1px 2px rgba(7, 59, 76, .06); }
+.deal > strong { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -.06em; }
+.deal > b { display: block; font-weight: 600; line-height: 1.3; margin-top: 2px; }
+.deal .org { display: block; font-size: 12px; color: var(--muted); }
+.deal .foot { margin-top: 5px; gap: 8px; font-size: 12px; color: var(--muted); }
+.deal .bar { height: 5px; border-radius: 3px; background: var(--page); margin-top: 6px; overflow: hidden; }
+.deal .bar i { display: block; height: 100%; border-radius: 3px; }
+.deal.late .when { color: var(--alert-ink); background: var(--alert-tint); border-radius: 999px; padding: 1px 8px; margin-left: -2px; font-weight: 700; }
+.deal.late { background: #FFF1F4; }
+.drop { height: 122px; }

@@ -1,57 +1,66 @@
-import { AlertDialog } from "radix-ui";
-import { useRef } from "react";
+import { useImpact, useRemove } from "../api/queries";
+import type { Impact, Resource } from "../api/types";
+import { plural } from "../lib/format";
+import { FormDialog } from "./FormDialog";
 
-type Props = {
-  title: string;
-  message: string | null;
-  /** The counts couldn't be read, so the real ones can't be given. */
-  checkFailed?: boolean;
-  confirmLabel: string;
-  pending?: boolean;
-  /** Resolves when the delete has finished, so a second press can't start another. */
-  onConfirm: () => Promise<void>;
-  onClose: () => void;
+const NOUNS: Record<string, [string, string]> = {
+  contacts: ["contact", "contacts"],
+  deals: ["deal", "deals"],
+  activities: ["activity", "activities"],
 };
 
-const CHECK_FAILED = "Couldn't check what's linked, so this can't be deleted right now.";
+const WITHOUT: Partial<Record<Resource, string>> = {
+  organizations: "with no organization",
+  contacts: "with no main contact",
+};
 
-export function ConfirmDelete({ title, message, checkFailed, confirmLabel, pending, onConfirm, onClose }: Props) {
-  const deleting = useRef(false);
-
-  async function confirm() {
-    // The button only disables once the page redraws, which a quick second press can beat.
-    if (deleting.current) return;
-    deleting.current = true;
-    try {
-      await onConfirm();
-    } finally {
-      deleting.current = false;
-    }
+function describe(resource: Resource, { deleted, kept }: Impact): string[] {
+  const counted = (counts: Record<string, number>) =>
+    Object.entries(counts).filter(([, count]) => count > 0);
+  const gone = counted(deleted).map(([noun, count]) => plural(count, ...NOUNS[noun]));
+  const lines = gone.length ? [`This also deletes ${gone.join(" and ")}.`] : [];
+  for (const [noun, count] of counted(kept)) {
+    const verb = count === 1 ? "stays" : "stay";
+    lines.push(`${plural(count, ...NOUNS[noun])} ${verb}, ${WITHOUT[resource]}.`);
   }
+  return lines.length ? lines : ["Nothing else is deleted."];
+}
+
+type Props = {
+  resource: Resource;
+  id: number;
+  title: string;
+  onClose: () => void;
+  onDeleted?: () => void;
+};
+
+/** Asks before deleting, and says what happens to the linked records. */
+export function ConfirmDelete({ resource, id, title, onClose, onDeleted }: Props) {
+  const impact = useImpact(resource, id);
+  const remove = useRemove(resource, id, () => {
+    onClose();
+    onDeleted?.();
+  });
+  const single = resource === "activities";
+  const lines = single
+    ? ["Only this activity is deleted."]
+    : impact.data
+      ? describe(resource, impact.data)
+      : ["Counting what is linked to it"];
 
   return (
-    <AlertDialog.Root open onOpenChange={(open) => !open && onClose()}>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 grid animate-fade-in place-items-center bg-ink/40 p-6">
-          <AlertDialog.Content className="w-full max-w-[460px] rounded-panel bg-panel p-6 shadow-[0_12px_40px_rgba(7,59,76,0.24)]">
-            <AlertDialog.Title className="line-clamp-2 text-[20px] leading-7 font-semibold break-words">{title}</AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 min-h-10">
-              {message ?? (checkFailed ? CHECK_FAILED : "Checking what's linked…")}
-            </AlertDialog.Description>
-            <div className="mt-5 flex justify-end gap-2">
-              <AlertDialog.Cancel className="btn btn-secondary">Cancel</AlertDialog.Cancel>
-              <button
-                type="button"
-                className="btn btn-danger"
-                disabled={pending || message === null}
-                onClick={confirm}
-              >
-                {confirmLabel}
-              </button>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Overlay>
-      </AlertDialog.Portal>
-    </AlertDialog.Root>
+    <FormDialog
+      title={title}
+      onClose={onClose}
+      onSubmit={() => remove.mutate()}
+      error={remove.error ?? impact.error}
+      busy={remove.isPending || (!single && !impact.data)}
+      submitLabel="Delete"
+      danger
+    >
+      {lines.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </FormDialog>
   );
 }

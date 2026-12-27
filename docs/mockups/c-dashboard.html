@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C: Dashboard</title>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/c.css">
+</head>
+<body>
+<nav></nav>
+<main>
+  <header><h1>Saturday, 26 December</h1><p class="lede" id="lede"></p></header>
+  <div class="layout">
+    <div class="left">
+      <section class="card strip" id="figures"></section>
+      <section class="card">
+        <div class="between"><h2>Revenue won per month</h2><span class="muted" id="year"></span></div>
+        <div id="revenue" style="height:236px;margin-top:6px"></div>
+      </section>
+      <section class="two">
+        <div class="card">
+          <div class="between"><h2>Open pipeline by stage</h2><span class="muted">One block per deal</span></div>
+          <div class="lanes" id="lanes"></div>
+        </div>
+        <div class="card">
+          <h2>Deals won per month</h2>
+          <div id="deals" style="height:204px;margin-top:6px"></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="between"><h2>Sales funnel</h2><span class="muted">Value that reached each stage</span></div>
+        <div id="funnel" style="height:290px;margin-top:14px"></div>
+      </section>
+    </div>
+    <aside class="rail">
+      <div class="card"><div class="between"><h2>Follow-ups</h2><span class="chip alert" id="late"></span></div><div id="follow"></div></div>
+      <div class="card"><h2>Recent activity</h2><ul class="events" id="recent"></ul></div>
+    </aside>
+  </div>
+</main>
+<script src="shared/data.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/charts.js"></script>
+<script>
+const T = M.totals, $ = id => document.getElementById(id), { icon, avatar } = UI;
+const open = M.byStage.slice(0, 4);
+document.querySelector("nav").innerHTML = `<div class="brand">${UI.logo("#073B4C", "#06D6A0", "#FFC145")}</div>${UI.nav("c", "Dashboard")}`;
+$("lede").textContent = `${T.overdue} follow-ups are overdue, and ${T.upcoming} more are due in the next 14 days.`;
+
+$("figures").innerHTML = [
+  ["Open pipeline", M.big(T.openValue), T.openCount + " open deals"],
+  ["Expected revenue", M.big(T.openExpected), Math.round(T.openExpected / T.openValue * 100) + "% of open value"],
+  ["Won this month", M.big(T.wonThisMonth), `Up ${T.change.toFixed(0)}% on November`],
+  ["Overdue follow-ups", T.overdue, "Oldest was due " + M.date(M.followUps[0].due)],
+].map(([k, v, n], i) => `<div class="${i === 3 ? "warn" : ""}"><span>${k}</span><strong class="num">${v}</strong><span>${n}</span></div>`).join("");
+$("year").textContent = `${M.money(T.wonYear)} won in the last 12 months`;
+
+const longest = Math.max(...open.map(s => s.total));
+$("lanes").innerHTML = open.map(s => `<div class="lane"><b>${s.name}</b>
+  <div class="track" style="width:${s.total / longest * 100}%">${[...s.deals].sort((a, b) => b.value - a.value).map(d =>
+    `<i style="flex:${d.value} 1 0;background:${s.name === "Negotiation" ? "#0C6A8A" : s.fill};color:${s.on}" data-tip="${d.name}: ${M.money(d.value)}">${d.value / longest > .2 ? M.short(d.value) : ""}</i>`).join("")}</div>
+  <div class="fig"><b class="num">${M.money(s.total)}</b><span>${M.money(s.expected)} expected</span></div></div>`).join("");
+
+$("late").textContent = T.overdue + " overdue";
+const days = f => Math.round((f.due - M.TODAY) / 864e5);
+$("follow").innerHTML = [["Overdue", f => days(f) < 0], ["Next 7 days", f => days(f) >= 0 && days(f) <= 7], ["In 8 to 14 days", f => days(f) > 7]]
+  .map(([title, test]) => `<div class="group ${title === "Overdue" ? "overdue" : ""}"><h3>${title}</h3><ul>${M.followUps.filter(test).map(f => `<li class="task">
+    <button class="tick" aria-label="Mark done: ${f.what}">${icon("check", 13)}</button>
+    <div class="grow"><b>${f.what}</b><span class="sub">${f.who}, ${f.about}</span></div>
+    <time>${f.due.getDate()} ${f.due.toLocaleString("en-US", { month: "short" })}</time></li>`).join("")}</ul></div>`).join("");
+
+const KIND = { move: "move", call: "phone", email: "email", note: "note" };
+$("recent").innerHTML = M.recent.map(r => `<li class="event"><span class="mark">${icon(KIND[r.kind], 15)}</span>
+  <div class="grow"><b>${r.text}</b><span class="sub">${r.about}, ${M.date(r.when)}</span></div></li>`).join("");
+
+document.fonts.ready.then(() => {
+  Charts.area($("revenue"));
+  Charts.columns($("deals"), { color: "#073B4C", soft: "#B4C7CD" });
+  Charts.funnelFlow($("funnel"), M.funnel);
+});
+</script>
+</body>
+</html>

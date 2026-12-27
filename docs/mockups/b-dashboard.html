@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B: Dashboard</title>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/b.css">
+</head>
+<body>
+<nav></nav>
+<main>
+  <header class="between"><h1>How sales are going</h1><span class="muted">Saturday 26 December 2026</span></header>
+  <section class="grid">
+    <div class="block s3" id="s-open" style="background:#06D6A0"></div>
+    <div class="block s3" id="s-expected" style="background:#FFC145"></div>
+    <div class="block s3" id="s-won" style="background:#F78C6B"></div>
+    <div class="block deep s3" id="s-overdue"></div>
+
+    <div class="card s8">
+      <div class="between"><h2>Revenue won per month</h2><span class="muted">Last 12 months</span></div>
+      <div class="headline" id="year"></div>
+      <div id="revenue" style="height:250px"></div>
+    </div>
+    <div class="card s4">
+      <h2>Deals won per month</h2>
+      <div class="headline" id="count"></div>
+      <div id="deals" style="height:250px"></div>
+    </div>
+
+    <div class="card tall s8">
+      <div class="between"><h2>Open pipeline, deal by deal</h2><span class="muted">Area shows value</span></div>
+      <div class="map" id="map"></div>
+    </div>
+    <div class="card s4">
+      <div class="between"><h2>Sales funnel</h2><span class="muted">Value reached</span></div>
+      <div class="funnel" id="funnel"></div>
+    </div>
+
+    <div class="card s7">
+      <div class="between"><h2>Follow-ups</h2><span class="chip alert" id="late"></span></div>
+      <ul id="follow"></ul>
+    </div>
+    <div class="card s5">
+      <h2>Recent activity</h2>
+      <ul class="events" id="recent"></ul>
+    </div>
+  </section>
+</main>
+<script src="shared/data.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/charts.js"></script>
+<script>
+const T = M.totals, $ = id => document.getElementById(id), { icon, avatar } = UI;
+const open = M.byStage.slice(0, 4), overdue = M.followUps.filter(M.isOverdue);
+document.querySelector("nav").innerHTML = `<div class="brand">${UI.logo("#06D6A0", "#073B4C", "#fff")}Accountable</div><q>Every deal, accounted for.</q>${UI.nav("b", "Dashboard")}`;
+
+const block = (id, label, name, value, foot) => $(id).innerHTML =
+  `<div class="between"><h2>${label}</h2><span class="badge">${icon(name, 19)}</span></div><strong class="num">${value}</strong><div class="between foot">${foot}</div>`;
+block("s-open", "Open pipeline", "wallet", M.big(T.openValue),
+  `<div class="grow">${T.openCount} open deals<div class="stack">${open.map(s => `<i style="flex:${s.total};background:#073B4C;opacity:${[.22, .45, .7, 1][open.indexOf(s)]}"></i>`).join("")}</div></div>`);
+block("s-expected", "Expected revenue", "target", M.big(T.openExpected),
+  `<span>Value times probability</span><span style="position:relative">${UI.ring(T.openExpected / T.openValue * 100, "#073B4C", 52, 7, "rgba(255,255,255,.6)")}<span class="num" style="position:absolute;inset:0;display:grid;place-items:center;font-size:12px">${Math.round(T.openExpected / T.openValue * 100)}%</span></span>`);
+block("s-won", "Won this month", "trophy", M.big(T.wonThisMonth),
+  `<span>Up ${T.change.toFixed(0)}% on Nov</span>${Charts.spark(M.monthly.map(m => m.value), { w: 110, h: 44, color: "#073B4C", width: 3 })}`);
+block("s-overdue", "Overdue follow-ups", "bell", T.overdue,
+  `<span>Oldest was due ${M.date(overdue[0].due)}</span><span class="faces">${overdue.map(f => avatar(f.who, { size: 34 })).join("")}</span>`);
+
+$("year").innerHTML = `<strong class="num">${M.big(T.wonYear)}</strong><span class="muted">won in total</span>`;
+$("count").innerHTML = `<strong class="num">${T.wonYearCount}</strong><span class="muted">deals won</span>`;
+
+$("map").innerHTML = open.map(s => `<div class="${s.total / T.openValue < .2 ? "narrow" : ""}" style="flex:${s.total} 1 0">
+  <header><b class="cut">${s.name}</b><span class="num">${M.short(s.total)}</span></header>
+  <div class="tiles">${[...s.deals].sort((a, b) => b.value - a.value).map(d =>
+    `<div class="tile" style="flex:${d.value} 1 0;background:${s.name === "Negotiation" ? "#0C6A8A" : s.fill};color:${s.on}" data-tip="${d.name}, ${d.org}: ${M.money(d.value)}">
+      <b class="cut">${d.name}</b>${d.value / s.total > (s.total / T.openValue < .2 ? .18 : .13) ? `<span class="num">${M.money(d.value)}</span>` : ""}</div>`).join("")}</div></div>`).join("");
+
+$("late").textContent = T.overdue + " overdue";
+$("follow").innerHTML = M.followUps.map(f => `<li class="task ${M.isOverdue(f) ? "overdue" : ""}">
+  ${avatar(f.who, { size: 40 })}
+  <div class="grow"><b>${f.what}</b><span class="sub cut">${f.who}, ${f.about}</span></div>
+  <span class="due">${M.isOverdue(f) ? "Overdue" : "Due"}<span class="sub" style="color:inherit">${M.date(f.due)}</span></span>
+  <button class="done" aria-label="Mark done: ${f.what}">${icon("check", 16)}</button></li>`).join("");
+
+const KIND = { move: ["move", "#06D6A0"], call: ["phone", "#FFC145"], email: ["email", "#CDE9F2"], note: ["note", "#F78C6B"] };
+$("recent").innerHTML = M.recent.map(r => `<li class="event">
+  <span class="mark" style="background:${KIND[r.kind][1]}">${icon(KIND[r.kind][0], 17)}</span>
+  <div class="grow"><b>${r.text}</b><span class="sub">${r.about}</span></div><time>${M.date(r.when)}</time></li>`).join("");
+
+document.fonts.ready.then(() => {
+  Charts.area($("revenue"), { color: "#0C6A8A", fill: "#118AB2" });
+  Charts.columns($("deals"), { color: "#036B50", soft: "#06D6A0" });
+  Charts.funnelStack($("funnel"), M.funnel.map(s => s.name === "Negotiation" ? { ...s, fill: "#0C6A8A" } : s));
+});
+</script>
+</body>
+</html>

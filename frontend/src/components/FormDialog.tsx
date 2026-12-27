@@ -1,51 +1,62 @@
-import { Dialog } from "radix-ui";
-import { useRef, type FormEvent, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { cloneElement, useId, type ReactElement, type ReactNode } from "react";
+
+/** A labelled control. The label sits beside it, so its text is the label alone. */
+export function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {cloneElement(children, { id })}
+    </div>
+  );
+}
 
 type Props = {
   title: string;
-  submitLabel: string;
-  pending?: boolean;
   onClose: () => void;
-  /** Resolves when the save has finished, so a second press can't start another. */
-  onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  onSubmit: () => void;
+  error?: Error | null;
+  busy?: boolean;
+  submitLabel?: string;
+  danger?: boolean;
   children: ReactNode;
 };
 
-export function FormDialog({ title, submitLabel, pending, onClose, onSubmit, children }: Props) {
-  const saving = useRef(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    // React passes events up through portals, so without this, saving a dialog
-    // opened from inside another form would submit that form too.
-    event.stopPropagation();
-    event.preventDefault();
-    // The button only disables once the page redraws, which a quick second press
-    // can beat. That would add the record twice.
-    if (saving.current) return;
-    saving.current = true;
-    try {
-      await onSubmit(event);
-    } finally {
-      saving.current = false;
-    }
-  }
-
+/** A dialog that is open for as long as it is on the page. */
+export function FormDialog({
+  title,
+  onClose,
+  onSubmit,
+  error,
+  busy,
+  submitLabel = "Save",
+  danger,
+  children,
+}: Props) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 grid animate-fade-in place-items-center overflow-y-auto bg-ink/40 p-6">
-          <Dialog.Content
-            aria-describedby={undefined}
-            className="w-full max-w-[520px] rounded-panel bg-panel p-6 shadow-[0_12px_40px_rgba(7,59,76,0.24)]"
-          >
-            <Dialog.Title className="text-[20px] leading-7 font-semibold">{title}</Dialog.Title>
-            <form noValidate onSubmit={submit} className="mt-4 flex flex-col gap-3.5">
+        <Dialog.Overlay className="overlay">
+          <Dialog.Content className="dialog" aria-describedby={undefined}>
+            <Dialog.Title className="dialog-title">{title}</Dialog.Title>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                onSubmit();
+              }}
+            >
               {children}
-              <div className="mt-2 flex justify-end gap-2">
-                <button type="button" className="btn btn-secondary" onClick={onClose}>
+              {error && (
+                <p className="error" role="alert">
+                  {error.message}
+                </p>
+              )}
+              <div className="dialog-actions">
+                <button type="button" className="button" onClick={onClose}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" disabled={pending}>
+                <button type="submit" className={`button ${danger ? "danger" : "primary"}`} disabled={busy}>
                   {submitLabel}
                 </button>
               </div>

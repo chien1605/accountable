@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A: Dashboard</title>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/a.css">
+</head>
+<body>
+<nav></nav>
+<main>
+  <header class="between"><h1>Dashboard</h1><span class="today row" id="today"></span></header>
+  <section class="grid">
+    <div class="card stat s3" id="s-open"></div>
+    <div class="card stat s3" id="s-expected"></div>
+    <div class="card stat s3" id="s-won"></div>
+    <div class="card stat s3" id="s-overdue"></div>
+
+    <div class="card s8">
+      <div class="between"><h2>Revenue won per month</h2><span class="muted">Last 12 months</span></div>
+      <div class="headline" id="year"></div>
+      <div class="chart" id="revenue" style="height:236px"></div>
+    </div>
+    <div class="card s4">
+      <h2>Deals won per month</h2>
+      <div class="headline" id="count"></div>
+      <div class="chart" id="deals" style="height:236px"></div>
+    </div>
+
+    <div class="card s5">
+      <div class="between"><h2>Open pipeline by stage</h2><span class="muted">Value and expected</span></div>
+      <div class="pipe"><div id="donut"></div><ul id="stages"></ul></div>
+    </div>
+    <div class="card s7">
+      <div class="between"><h2>Sales funnel</h2><span class="muted">Value that reached each stage</span></div>
+      <div class="funnel" id="funnel"></div>
+    </div>
+
+    <div class="card s7">
+      <div class="between"><h2>Follow-ups</h2><span class="chip alert" id="late"></span></div>
+      <ul id="follow"></ul>
+    </div>
+    <div class="card s5">
+      <h2>Recent activity</h2>
+      <ul class="events" id="recent"></ul>
+    </div>
+  </section>
+</main>
+<script src="shared/data.js"></script>
+<script src="shared/ui.js"></script>
+<script src="shared/charts.js"></script>
+<script>
+const T = M.totals, $ = id => document.getElementById(id), { icon, avatar } = UI;
+const open = M.byStage.slice(0, 4), overdue = M.followUps.filter(M.isOverdue);
+document.querySelector("nav").innerHTML = `<div class="brand">${UI.logo("#073B4C", "#06D6A0", "#FFC145")}Accountable</div>${UI.nav("a", "Dashboard")}<q>Know what to do next.</q>`;
+$("today").innerHTML = icon("calendar", 16) + "Saturday 26 December 2026";
+
+const stat = (id, label, name, bg, ink, value, foot) => $(id).innerHTML =
+  `<div class="between"><h2>${label}</h2><span class="badge" style="background:${bg};color:${ink}">${icon(name)}</span></div>
+   <strong class="num">${value}</strong><div class="between foot">${foot}</div>`;
+stat("s-open", "Open pipeline", "wallet", "#DDF8EE", "#036B50", M.big(T.openValue),
+  `<div class="grow">${T.openCount} open deals<div class="split">${open.map(s => `<i style="flex:${s.total};background:${s.fill}"></i>`).join("")}</div></div>`);
+stat("s-expected", "Expected revenue", "target", "#FFF1D2", "#8A5A00", M.big(T.openExpected),
+  `<div class="grow">${Math.round(T.openExpected / T.openValue * 100)}% of open value<div class="split"><i style="flex:${T.openExpected};background:#FFC145"></i><i style="flex:${T.openValue - T.openExpected}"></i></div></div>`);
+stat("s-won", "Won this month", "trophy", "#FEE5DD", "#A8431F", M.big(T.wonThisMonth),
+  `<span><span class="chip good">${icon("up", 13)}${T.change.toFixed(0)}%</span> vs Nov</span>${Charts.spark(M.monthly.map(m => m.value), { w: 92 })}`);
+stat("s-overdue", "Overdue follow-ups", "bell", "#FDE8ED", "#B81E47", `<span style="color:#B81E47">${T.overdue}</span>`,
+  `<span>Oldest was due ${M.date(overdue[0].due)}</span><span class="faces">${overdue.map(f => avatar(f.who, { size: 30 })).join("")}</span>`);
+
+$("year").innerHTML = `<strong class="num">${M.big(T.wonYear)}</strong><span class="muted">won in total</span>`;
+$("count").innerHTML = `<strong class="num">${T.wonYearCount}</strong><span class="muted">deals won</span>`;
+
+$("stages").innerHTML = open.map(s => `<li><i style="background:${s.fill}"></i><b>${s.name}</b><span class="num"><b>${M.money(s.total)}</b></span><small>${s.deals.length} deals, ${M.money(s.expected)} expected</small></li>`).join("");
+
+$("late").textContent = T.overdue + " overdue";
+$("follow").innerHTML = M.followUps.map(f => `<li class="task">
+  <button class="tick" aria-label="Mark done: ${f.what}">${icon("check", 14)}</button>
+  <span class="pic">${avatar(f.who, { size: 38 })}<em>${icon(f.type === "call" ? "phone" : f.type, 10)}</em></span>
+  <div class="grow"><b>${f.what}</b><span class="sub cut">${f.who}, ${f.about}</span></div>
+  <span class="chip ${M.isOverdue(f) ? "alert" : ""}">${icon(M.isOverdue(f) ? "clock" : "calendar", 13)}${M.isOverdue(f) ? "Overdue " : "Due "}${M.date(f.due)}</span></li>`).join("");
+
+const KIND = { move: ["move", "#DDF8EE", "#036B50"], call: ["phone", "#FFF1D2", "#8A5A00"], email: ["email", "#E1F1F6", "#0C6A8A"], note: ["note", "#FEE5DD", "#A8431F"] };
+$("recent").innerHTML = M.recent.map(r => { const [name, bg, ink] = KIND[r.kind]; return `<li class="event">
+  <span class="mark" style="background:${bg};color:${ink}">${icon(name, 15)}</span>
+  <div class="grow"><b>${r.text}</b><span class="sub">${r.about}</span></div><time>${M.date(r.when)}</time></li>`; }).join("");
+
+document.fonts.ready.then(() => {
+  Charts.area($("revenue"));
+  Charts.columns($("deals"));
+  Charts.donut($("donut"), open, { size: 196, width: 24, title: "Open", value: M.short(T.openValue) });
+  Charts.funnelFlow($("funnel"), M.funnel);
+});
+</script>
+</body>
+</html>
