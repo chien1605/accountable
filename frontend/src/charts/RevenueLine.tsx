@@ -1,0 +1,67 @@
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import type { MonthWon } from "../api/types";
+import { money, monthName, shortMoney } from "../lib/format";
+import { ChartTip } from "./ChartTip";
+
+const LINE = "#04a77d";
+
+/** A dot on this month's point, with its figure above it. */
+function LatestDot({ cx, cy, value }: { cx: number; cy: number; value: number }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={11} fill={LINE} opacity={0.18} />
+      <circle cx={cx} cy={cy} r={5.5} fill={LINE} stroke="#fff" strokeWidth={2.5} />
+      <rect x={cx - 48} y={cy - 38} width={66} height={23} rx={7} fill="#073b4c" />
+      <text x={cx - 15} y={cy - 22} textAnchor="middle" fill="#fff" className="chart-figure">
+        {shortMoney(value)}
+      </text>
+    </g>
+  );
+}
+
+export function RevenueLine({ months }: { months: MonthWon[] }) {
+  return (
+    <AreaChart
+      className="chart"
+      responsive
+      data={months}
+      margin={{ top: 40, right: 22, bottom: 0, left: 0 }}
+      title="Revenue won per month"
+    >
+      <defs>
+        <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#06d6a0" stopOpacity={0.22} />
+          <stop offset="1" stopColor="#06d6a0" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <CartesianGrid vertical={false} stroke="#e9eff1" />
+      <XAxis dataKey="month" tickFormatter={monthName} tickLine={false} axisLine={false} interval={0} />
+      {/* With nothing won yet, a scale up to $1k rather than up to $4. */}
+      <YAxis
+        tickFormatter={shortMoney}
+        tickLine={false}
+        axisLine={false}
+        width={50}
+        domain={months.some((month) => month.revenue) ? undefined : [0, 1000]}
+      />
+      <Tooltip
+        cursor={{ stroke: "#cdd8db" }}
+        content={<ChartTip format={(month) => money(month.revenue)} />}
+      />
+      <Area
+        type="monotone"
+        dataKey="revenue"
+        stroke={LINE}
+        strokeWidth={3}
+        fill="url(#revenue-fill)"
+        dot={({ key, index, cx, cy, payload }) =>
+          index === months.length - 1 ? (
+            <LatestDot key={key} cx={cx!} cy={cy!} value={payload.revenue} />
+          ) : (
+            <g key={key} />
+          )
+        }
+      />
+    </AreaChart>
+  );
+}

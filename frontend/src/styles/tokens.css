@@ -1,0 +1,40 @@
+/* Brand colours and fonts. The fonts ship with the app so it works offline. */
+@import "@fontsource/instrument-sans/400.css";
+@import "@fontsource/instrument-sans/500.css";
+@import "@fontsource/instrument-sans/600.css";
+@import "@fontsource/instrument-sans/700.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+:root {
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --ink: #073b4c;
+
+  /* Darker shades, for small text and behind white text. */
+  --sea-green-ink: #036b50;
+  --marigold-ink: #8a5a00;
+  --coral-ink: #a8431f;
+  --cerulean-ink: #0c6a8a;
+  --raspberry-ink: #b81e47;
+
+  --muted: #5b717b;
+  --page: #f0f4f5;
+  --wash: #f6f9f9;
+  --well: #e7edef;
+  --mist: #cdd8db;
+  --white: #ffffff;
+  --mint: #ddf8ee;
+  --alert-tint: #fde8ed;
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --lift: 0 1px 2px rgba(7, 59, 76, 0.05), 0 12px 28px -18px rgba(7, 59, 76, 0.22);
+}
