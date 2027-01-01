@@ -29,10 +29,10 @@ export function fakeServer(answers: Record<string, unknown> = {}): Sent[] {
   return sent;
 }
 
-export function renderInApp(ui: ReactElement) {
+export function renderInApp(ui: ReactElement, path = "/") {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
     </QueryClientProvider>,
   );
 }

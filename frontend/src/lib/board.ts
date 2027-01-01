@@ -6,9 +6,7 @@ export type Move = { id: number; stage: Stage; position: number };
 
 /** The cards of one column, top to bottom. */
 export function columnOf(deals: Deal[], stage: Stage): Deal[] {
-  return deals
-    .filter((deal) => deal.stage === stage)
-    .sort((a, b) => a.position - b.position || a.id - b.id);
+  return deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position || a.id - b.id);
 }
 
 /** The deals as the server will have them after this move. */

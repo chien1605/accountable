@@ -3,10 +3,10 @@
 from datetime import date, datetime
 
 from fastapi import APIRouter
-from sqlalchemy import ColumnElement, Connection, delete, insert, or_, select, update
+from sqlalchemy import ColumnElement, Connection, delete, or_, select, update
 
 from backend import rules
-from backend.database import activity, contact, deal, stage_change
+from backend.database import activity, contact, deal, insert_row, stage_change
 from backend.routes import Db, Today, check_link, fetch, find
 from backend.schemas import Activity, ActivityIn, TimelineEntry
 
@@ -86,7 +86,7 @@ def _check_links(conn: Connection, body: ActivityIn) -> None:
 def add_activity(body: ActivityIn, db: Db):
     with db.begin() as conn:
         _check_links(conn, body)
-        new_id = conn.execute(insert(activity).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = insert_row(conn, activity, **body.model_dump())
         return find(conn, activity, new_id, "Activity")
 
 
@@ -95,9 +95,7 @@ def edit_activity(activity_id: int, body: ActivityIn, db: Db):
     with db.begin() as conn:
         find(conn, activity, activity_id, "Activity")
         _check_links(conn, body)
-        conn.execute(
-            update(activity).where(activity.c.id == activity_id).values(**body.model_dump())
-        )
+        conn.execute(update(activity).where(activity.c.id == activity_id).values(**body.model_dump()))
         return find(conn, activity, activity_id, "Activity")
 
 

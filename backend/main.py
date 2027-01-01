@@ -52,7 +52,7 @@ def create_app(database: Database | None = None) -> FastAPI:
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
     app.state.database = database
-    app.add_exception_handler(RequestValidationError, refused)
+    app.exception_handler(RequestValidationError)(refused)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

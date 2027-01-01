@@ -42,11 +42,7 @@ function Page({ organization }: { organization: Loadable }) {
         contacts={organization.contacts}
         defaults={{ organization_id: organization.id }}
       />
-      <DealsTable
-        title="Deals"
-        deals={organization.deals}
-        defaults={{ organization_id: organization.id }}
-      />
+      <DealsTable title="Deals" deals={organization.deals} defaults={{ organization_id: organization.id }} />
       {editing && <OrganizationForm organization={organization} onClose={() => setEditing(false)} />}
       {deleting && (
         <ConfirmDelete

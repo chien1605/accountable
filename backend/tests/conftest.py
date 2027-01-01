@@ -76,7 +76,7 @@ def rows(database: Database, table, *where) -> list[dict]:
 
 def count(database: Database, table) -> int:
     with database.begin() as conn:
-        return conn.scalar(select(func.count()).select_from(table))
+        return conn.execute(select(func.count()).select_from(table)).scalar_one()
 
 
 def left_behind(database: Database) -> list[str]:

@@ -1,0 +1,8 @@
+# For the scan of the working folder only. The scan of git history uses gitleaks' defaults
+# with no exceptions, so a .env that gets committed is still caught.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, installed Python packages and test output"
+paths = ['''^\.env$''', '''^\.venv/''', '''^test-results/''']

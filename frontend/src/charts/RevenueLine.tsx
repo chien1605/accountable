@@ -56,10 +56,7 @@ export function RevenueLine({ months }: { months: MonthWon[] }) {
         width={50}
         domain={months.some((month) => month.revenue) ? undefined : [0, 1000]}
       />
-      <Tooltip
-        cursor={false}
-        content={<ChartTip format={(month) => money(month.revenue)} />}
-      />
+      <Tooltip cursor={false} content={<ChartTip format={(month) => money(month.revenue)} />} />
       <Area
         type="monotone"
         dataKey="revenue"

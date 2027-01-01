@@ -15,8 +15,7 @@ export function table(page: Page, name: string) {
     sortBy: (heading: string) => region.getByRole("button", { name: heading, exact: true }).click(),
     add: () => region.getByRole("button", { name: /^Add / }).click(),
     edit: (name: string) => region.getByRole("button", { name: `Edit ${name}`, exact: true }).click(),
-    delete: (name: string) =>
-      region.getByRole("button", { name: `Delete ${name}`, exact: true }).click(),
+    delete: (name: string) => region.getByRole("button", { name: `Delete ${name}`, exact: true }).click(),
   };
 }
 

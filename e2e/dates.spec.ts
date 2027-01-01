@@ -32,7 +32,5 @@ test("with the browser west of UTC, dates show as entered", async ({ page }) => 
   await expect(entry).toContainText("Due 1 Mar 2031");
 
   await page.getByRole("navigation").getByRole("link", { name: "Pipeline" }).click();
-  await expect(page.locator(".deal").filter({ hasText: "Route planning" })).toContainText(
-    "1 Mar 2031",
-  );
+  await expect(page.locator(".deal").filter({ hasText: "Route planning" })).toContainText("1 Mar 2031");
 });

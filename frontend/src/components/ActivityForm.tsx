@@ -47,9 +47,7 @@ export function ActivityForm({ activity, link, onClose }: Props) {
         <Field label="Type">
           <select
             value={values.type}
-            onChange={(event) =>
-              setValues({ ...values, type: event.target.value as ActivityType })
-            }
+            onChange={(event) => setValues({ ...values, type: event.target.value as ActivityType })}
           >
             {Object.entries(ACTIVITY_NAMES).map(([type, name]) => (
               <option key={type} value={type}>
@@ -79,9 +77,7 @@ export function ActivityForm({ activity, link, onClose }: Props) {
         <input
           type="date"
           value={values.follow_up_date ?? ""}
-          onChange={(event) =>
-            setValues({ ...values, follow_up_date: event.target.value || null })
-          }
+          onChange={(event) => setValues({ ...values, follow_up_date: event.target.value || null })}
         />
       </Field>
       {values.follow_up_date && (

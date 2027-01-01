@@ -11,20 +11,27 @@ type Props = {
   onClose: () => void;
 };
 
+const BLANK: ContactInput = {
+  name: "",
+  status: "lead",
+  email: "",
+  phone: "",
+  job_title: "",
+  organization_id: null,
+};
+
+function startingValues(contact?: Contact, defaults?: Partial<ContactInput>): ContactInput {
+  if (!contact) return { ...BLANK, organization_id: defaults?.organization_id ?? null };
+  const { name, status, email, phone, job_title, organization_id } = contact;
+  return { name, status, email, phone, job_title, organization_id };
+}
+
 export function ContactForm({ contact, defaults, onClose }: Props) {
   const organizations = useOrganizations();
-  const [values, setValues] = useState<ContactInput>({
-    name: contact?.name ?? "",
-    status: contact?.status ?? "lead",
-    email: contact?.email ?? "",
-    phone: contact?.phone ?? "",
-    job_title: contact?.job_title ?? "",
-    organization_id: contact ? contact.organization_id : (defaults?.organization_id ?? null),
-  });
+  const [values, setValues] = useState(() => startingValues(contact, defaults));
   const save = useSave<ContactInput>("contacts", contact?.id, onClose);
-  const set =
-    (key: "name" | "email" | "phone" | "job_title") => (event: ChangeEvent<HTMLInputElement>) =>
-      setValues({ ...values, [key]: event.target.value });
+  const set = (key: "name" | "email" | "phone" | "job_title") => (event: ChangeEvent<HTMLInputElement>) =>
+    setValues({ ...values, [key]: event.target.value });
 
   return (
     <FormDialog
@@ -57,9 +64,7 @@ export function ContactForm({ contact, defaults, onClose }: Props) {
       <Field label="Organization">
         <select
           value={values.organization_id ?? ""}
-          onChange={(event) =>
-            setValues({ ...values, organization_id: Number(event.target.value) || null })
-          }
+          onChange={(event) => setValues({ ...values, organization_id: Number(event.target.value) || null })}
         >
           <option value="">None</option>
           {organizations.data?.map((organization) => (

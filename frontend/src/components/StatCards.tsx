@@ -55,12 +55,7 @@ export function StatCards({ data }: { data: Dashboard }) {
 
   return (
     <>
-      <Card
-        label="Open pipeline"
-        icon={Wallet}
-        tone="green"
-        value={<Figure value={data.open_value} />}
-      >
+      <Card label="Open pipeline" icon={Wallet} tone="green" value={<Figure value={data.open_value} />}>
         <div className="grow">
           {plural(data.open_count, "open deal")}
           <div className="split" aria-hidden="true">
@@ -86,12 +81,7 @@ export function StatCards({ data }: { data: Dashboard }) {
           </div>
         </div>
       </Card>
-      <Card
-        label="Won this month"
-        icon={Trophy}
-        tone="coral"
-        value={<Figure value={data.won_this_month} />}
-      >
+      <Card label="Won this month" icon={Trophy} tone="coral" value={<Figure value={data.won_this_month} />}>
         <Change now={data.won_this_month} before={data.won_last_month} month={lastMonth} />
         <Sparkline values={data.monthly.map((month) => month.revenue)} />
       </Card>
@@ -104,8 +94,7 @@ export function StatCards({ data }: { data: Dashboard }) {
         <span>
           {overdue.length ? (
             <>
-              Oldest <span className="when-wide">was </span>due{" "}
-              {formatDate(overdue[0].follow_up_date!)}
+              Oldest <span className="when-wide">was </span>due {formatDate(overdue[0].follow_up_date!)}
             </>
           ) : (
             "Nothing overdue"

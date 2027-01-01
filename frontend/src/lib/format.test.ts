@@ -1,5 +1,17 @@
-import { describe, expect, it } from "vitest";
-import { addDays, formatDate, formatDateTime, money, plural, shortMoney } from "./format";
+import { describe, expect, it, vi } from "vitest";
+import {
+  addDays,
+  formatDate,
+  formatDateTime,
+  formatLongDate,
+  isoDay,
+  money,
+  monthName,
+  nowLocal,
+  plural,
+  shortMoney,
+  today,
+} from "./format";
 
 describe("money", () => {
   it("shows dollars with thousands separators", () => {
@@ -14,6 +26,13 @@ describe("money", () => {
     expect(shortMoney(80_000)).toBe("$80k");
     expect(shortMoney(1_250_000)).toBe("$1.3M");
   });
+
+  it("shortens from a thousand and from a million", () => {
+    expect(shortMoney(0)).toBe("$0");
+    expect(shortMoney(999)).toBe("$999");
+    expect(shortMoney(1000)).toBe("$1k");
+    expect(shortMoney(1_000_000)).toBe("$1M");
+  });
 });
 
 describe("dates", () => {
@@ -25,6 +44,25 @@ describe("dates", () => {
 
   it("adds the year when it is not this one", () => {
     expect(formatDate("2027-02-12", "2026-12-27")).toBe("12 Feb 2027");
+  });
+
+  it("writes the dashboard's date in full", () => {
+    expect(formatLongDate("2026-12-27")).toBe("Sunday 27 December 2026");
+    expect(formatLongDate("2027-01-01")).toBe("Friday 1 January 2027");
+  });
+
+  it("names months for the charts", () => {
+    expect(monthName("2026-01")).toBe("Jan");
+    expect(monthName("2026-12")).toBe("Dec");
+  });
+
+  it("takes today and now from the computer's local clock", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 0, 5, 23, 7, 3, 5));
+
+    expect(today()).toBe("2026-01-05");
+    expect(nowLocal()).toBe("2026-01-05T23:07:03.005");
+    expect(isoDay(new Date(2026, 8, 9, 0, 0))).toBe("2026-09-09");
   });
 
   it("counts days across months and years", () => {

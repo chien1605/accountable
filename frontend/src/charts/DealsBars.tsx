@@ -32,10 +32,7 @@ export function DealsBars({ months }: { months: MonthWon[] }) {
         interval={0}
       />
       <YAxis hide domain={[0, "dataMax"]} ticks={most ? [0, most] : [0]} />
-      <Tooltip
-        cursor={false}
-        content={<ChartTip format={(month) => `${month.count} won`} />}
-      />
+      <Tooltip cursor={false} content={<ChartTip format={(month) => `${month.count} won`} />} />
       <Bar dataKey="count" radius={[7, 7, 0, 0]} maxBarSize={28}>
         <LabelList
           dataKey="count"

@@ -30,8 +30,9 @@ def log(client, description, happened_at, **body):
 
 def labels(entries):
     return [
-        entry["description"] if entry["kind"] == "activity" else
-        f"{entry['from_stage']} to {entry['to_stage']}"
+        entry["description"]
+        if entry["kind"] == "activity"
+        else f"{entry['from_stage']} to {entry['to_stage']}"
         for entry in entries
     ]
 

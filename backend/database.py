@@ -2,7 +2,7 @@
 
 import os
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -19,6 +19,7 @@ from sqlalchemy import (
     String,
     Table,
     create_engine,
+    insert,
     inspect,
 )
 
@@ -94,6 +95,11 @@ stage_change = _table(
 )
 
 
+def insert_row(conn: Connection, table: Table, **values) -> int:
+    """Adds a record and returns its new id."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
+
+
 def database_path() -> Path:
     return Path(os.environ.get("ACCOUNTABLE_DB") or ROOT / "data" / "accountable.db")
 
@@ -109,7 +115,7 @@ class Database:
         self._lock = threading.Lock()
 
     @contextmanager
-    def begin(self) -> Iterator[Connection]:
+    def begin(self) -> Generator[Connection]:
         """One transaction at a time, which is plenty for one person."""
         with self._lock, self.engine.begin() as conn:
             yield conn

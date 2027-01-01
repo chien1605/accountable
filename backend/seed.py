@@ -7,10 +7,10 @@ lost deals are placed by month, so the charts are filled on any day of the year.
 from calendar import monthrange
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection
 
 from backend import rules
-from backend.database import Database, activity, contact, deal, organization, stage_change
+from backend.database import Database, activity, contact, deal, insert_row, organization, stage_change
 
 # name, industry, website, notes
 ORGANIZATIONS = [
@@ -167,15 +167,11 @@ def moment(day: date, today: date, order: int) -> datetime:
     return datetime.combine(day, time(9 + order % 8, order % 60))
 
 
-def _add(conn: Connection, table, **values) -> int:
-    return conn.execute(insert(table).values(**values)).inserted_primary_key[0]
-
-
 def fill(conn: Connection, today: date) -> None:
     """Fills empty tables with the sample data."""
     organizations = {}
     for name, industry, domain, notes in ORGANIZATIONS:
-        organizations[name] = _add(
+        organizations[name] = insert_row(
             conn,
             organization,
             name=name,
@@ -188,7 +184,7 @@ def fill(conn: Connection, today: date) -> None:
     domains = {name: domain for name, _, domain, _ in ORGANIZATIONS}
     for i, (name, employer, job_title, status) in enumerate(CONTACTS):
         domain = domains.get(employer, "delgado")
-        contacts[name] = _add(
+        contacts[name] = insert_row(
             conn,
             contact,
             name=name,
@@ -203,7 +199,7 @@ def fill(conn: Connection, today: date) -> None:
     positions = dict.fromkeys(rules.STAGES, 0)
 
     def add_deal(name, employer, person, stage, value, close_date, path, reached_on):
-        deals[name] = _add(
+        deals[name] = insert_row(
             conn,
             deal,
             name=name,
@@ -219,7 +215,7 @@ def fill(conn: Connection, today: date) -> None:
         previous = None
         for step, to_stage in enumerate(path):
             day = reached_on - STAGE_GAP * (len(path) - 1 - step)
-            _add(
+            insert_row(
                 conn,
                 stage_change,
                 deal_id=deals[name],
@@ -246,7 +242,7 @@ def fill(conn: Connection, today: date) -> None:
         add_deal(name, employer, person, "Lost", value, closed, (*path_to(reached), "Lost"), closed)
 
     for i, (about, kind, description, days_ago, follow_up, done) in enumerate(ACTIVITIES):
-        _add(
+        insert_row(
             conn,
             activity,
             type=kind,

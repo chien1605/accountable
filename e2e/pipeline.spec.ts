@@ -42,8 +42,7 @@ async function move(page: Page, card: Locator, to: { x: number; y: number }) {
   expect((await saved).status()).toBe(200);
 }
 
-const sum = (page: Page, label: string) =>
-  page.locator(".sums div").filter({ hasText: label }).locator("dd");
+const sum = (page: Page, label: string) => page.locator(".sums div").filter({ hasText: label }).locator("dd");
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/pipeline");
@@ -111,20 +110,14 @@ test("the totals change before the move is saved", async ({ page }) => {
     await route.continue();
   });
   const saved = page.waitForResponse((response) => response.url().endsWith("/move"));
-  await drag(
-    page,
-    await middle(column(page, "New").card("Clinic scheduling")),
-    await foot(proposal.list),
-  );
+  await drag(page, await middle(column(page, "New").card("Clinic scheduling")), await foot(proposal.list));
 
   // $14,000 more in Proposal, and its probability up from 10% to 50%.
   await expect(proposal.value).toHaveText("$103,300");
   await expect(sum(page, "Expected revenue")).not.toHaveText(expected!);
   await expect(sum(page, "Open deals")).toHaveText(open!);
   const stored = await (await page.request.get("/api/deals")).json();
-  expect(stored.find((deal: { name: string }) => deal.name === "Clinic scheduling").stage).toBe(
-    "New",
-  );
+  expect(stored.find((deal: { name: string }) => deal.name === "Clinic scheduling").stage).toBe("New");
 
   release();
   await saved;

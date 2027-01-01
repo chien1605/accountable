@@ -150,10 +150,20 @@ export function DataTable<T extends { id: number }>({
                 </td>
               ))}
               <td className="row-actions">
-                <button type="button" className="icon-button" aria-label={`Edit ${rowName(row.original)}`} onClick={() => onEdit(row.original)}>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`Edit ${rowName(row.original)}`}
+                  onClick={() => onEdit(row.original)}
+                >
                   <Pencil size={15} aria-hidden="true" />
                 </button>
-                <button type="button" className="icon-button remove" aria-label={`Delete ${rowName(row.original)}`} onClick={() => onDelete(row.original)}>
+                <button
+                  type="button"
+                  className="icon-button remove"
+                  aria-label={`Delete ${rowName(row.original)}`}
+                  onClick={() => onDelete(row.original)}
+                >
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
               </td>
@@ -162,9 +172,7 @@ export function DataTable<T extends { id: number }>({
         </tbody>
       </table>
       {shown.length === 0 && (
-        <p className="empty">
-          {search || filtered ? `No ${plural} match.` : `No ${plural} yet.`}
-        </p>
+        <p className="empty">{search || filtered ? `No ${plural} match.` : `No ${plural} yet.`}</p>
       )}
     </section>
   );

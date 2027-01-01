@@ -13,16 +13,40 @@
     "dev": "concurrently --kill-others --names api,web \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "uv run --offline uvicorn --factory backend.main:create_app --host 127.0.0.1 --reload --reload-dir backend",
     "dev:web": "npm run dev --workspace frontend",
+    "check": "concurrently --max-processes 1 --prefix none --timings npm:format:check:web npm:format:check:api npm:lint:web npm:lint:api npm:types:web npm:types:e2e npm:types:api npm:secrets:history npm:secrets:files npm:test",
+    "check:quick": "concurrently --max-processes 1 --prefix none --timings npm:format:check:web npm:format:check:api npm:lint:web npm:lint:api npm:types:web npm:types:e2e npm:types:api npm:secrets:history npm:secrets:files npm:test:api npm:test:web",
+    "format": "prettier --write frontend e2e eslint.config.js && uv run --offline ruff format backend",
+    "format:check:web": "prettier --check frontend e2e eslint.config.js",
+    "format:check:api": "uv run --offline ruff format --check backend",
+    "lint:web": "eslint --max-warnings 0 frontend e2e eslint.config.js",
+    "lint:api": "uv run --offline ruff check backend",
+    "types:web": "tsc --project frontend",
+    "types:e2e": "tsc --project e2e",
+    "types:api": "uv run --offline ty check --error-on-warning backend",
+    "secrets:history": "gitleaks git --redact --no-banner .",
+    "secrets:files": "gitleaks dir --redact --no-banner --config .gitleaks-dir.toml .",
     "test": "concurrently --max-processes 1 --prefix none --timings --names api,web,e2e \"npm:test:api\" \"npm:test:web\" \"npm:test:e2e\"",
-    "test:api": "uv run --offline pytest",
+    "test:api": "uv run --offline pytest --cov",
     "test:web": "npm run test --workspace frontend",
     "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts",
     "seed": "uv run --offline python -m backend.seed"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
+    "@typescript/native": "npm:typescript@7.1.2",
     "concurrently": "10.1.0",
-    "typescript": "7.1.2"
+    "eslint": "10.17.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.79.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

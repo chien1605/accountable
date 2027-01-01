@@ -21,11 +21,15 @@ export function Pipeline() {
           <dl className="sums push">
             <div>
               <dt>Open deals</dt>
-              <dd className="num"><Figure value={open.value} /></dd>
+              <dd className="num">
+                <Figure value={open.value} />
+              </dd>
             </div>
             <div>
               <dt>Expected revenue</dt>
-              <dd className="num"><Figure value={open.expected} /></dd>
+              <dd className="num">
+                <Figure value={open.expected} />
+              </dd>
             </div>
           </dl>
         )}
@@ -35,9 +39,7 @@ export function Pipeline() {
           The move was not saved, so the card has been put back. {error.message}
         </p>
       )}
-      <Loaded query={deals}>
-        {(all) => <Board deals={all} onMove={move} onAdd={setAdding} />}
-      </Loaded>
+      <Loaded query={deals}>{(all) => <Board deals={all} onMove={move} onAdd={setAdding} />}</Loaded>
       {adding && <DealForm defaults={{ stage: adding }} onClose={() => setAdding(null)} />}
     </div>
   );

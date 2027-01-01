@@ -1,8 +1,8 @@
 from fastapi import APIRouter
-from sqlalchemy import ColumnElement, Connection, insert, select, update
+from sqlalchemy import ColumnElement, Connection, select, update
 
 from backend import deletes
-from backend.database import contact, deal, organization
+from backend.database import contact, deal, insert_row, organization
 from backend.routes import Db, Today, check_link, fetch, find
 from backend.routes.deals import deal_rows
 from backend.schemas import Contact, ContactDetail, ContactIn, Impact
@@ -36,7 +36,7 @@ def list_contacts(db: Db):
 def add_contact(body: ContactIn, db: Db):
     with db.begin() as conn:
         check_link(conn, organization, body.organization_id, "Organization")
-        new_id = conn.execute(insert(contact).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = insert_row(conn, contact, **body.model_dump())
         return one_contact(conn, new_id)
 
 

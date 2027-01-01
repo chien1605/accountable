@@ -1,8 +1,8 @@
 from fastapi import APIRouter
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import func, select, update
 
 from backend import deletes, rules
-from backend.database import contact, deal, organization
+from backend.database import contact, deal, insert_row, organization
 from backend.routes import Db, Today, fetch, find
 from backend.routes.contacts import contact_rows
 from backend.routes.deals import deal_rows
@@ -40,7 +40,7 @@ def list_organizations(db: Db):
 @router.post("", status_code=201, response_model=Organization)
 def add_organization(body: OrganizationIn, db: Db):
     with db.begin() as conn:
-        new_id = conn.execute(insert(organization).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = insert_row(conn, organization, **body.model_dump())
         return find(conn, organization, new_id, "Organization")
 
 
@@ -59,9 +59,7 @@ def edit_organization(organization_id: int, body: OrganizationIn, db: Db):
     with db.begin() as conn:
         find(conn, organization, organization_id, "Organization")
         conn.execute(
-            update(organization)
-            .where(organization.c.id == organization_id)
-            .values(**body.model_dump())
+            update(organization).where(organization.c.id == organization_id).values(**body.model_dump())
         )
         return find(conn, organization, organization_id, "Organization")
 

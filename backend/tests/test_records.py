@@ -19,9 +19,7 @@ def test_add_read_and_edit_an_organization(client):
 
     edited = client.put("/api/organizations/1", json={"name": "Acme Ltd", "notes": "Big"}).json()
     assert edited == {"id": 1, "name": "Acme Ltd", "website": "", "industry": "", "notes": "Big"}
-    assert get(client, "organizations") == [
-        {**edited, "contact_count": 0, "open_deal_count": 0}
-    ]
+    assert get(client, "organizations") == [{**edited, "contact_count": 0, "open_deal_count": 0}]
 
 
 @pytest.mark.parametrize("body", [{}, {"name": ""}, {"name": "   "}, {"name": None}])

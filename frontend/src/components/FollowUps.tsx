@@ -67,11 +67,7 @@ export function FollowUps({ followUps }: { followUps: FollowUp[] }) {
                     {[followUp.who, followUp.about].filter(Boolean).join(", ")}
                   </Link>
                 </div>
-                <FollowUpChip
-                  date={followUp.follow_up_date!}
-                  done={false}
-                  overdue={followUp.overdue}
-                />
+                <FollowUpChip date={followUp.follow_up_date!} done={false} overdue={followUp.overdue} />
               </li>
             );
           })}

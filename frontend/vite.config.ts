@@ -21,5 +21,11 @@ export default defineConfig({
     setupFiles: "./src/test/setup.ts",
     // An it.only left behind would skip the others in its file and still pass.
     allowOnly: false,
+    coverage: {
+      // Every source file counts, whether or not a test loads it.
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

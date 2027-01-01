@@ -70,8 +70,7 @@ def dashboard(db: Db, today: Today):
         "stages": stages,
         "funnel": rules.funnel(deals, changes),
         "follow_ups": [
-            follow_up(entry)
-            for entry in sorted(dated, key=lambda e: (e["follow_up_date"], e["id"]))
+            follow_up(entry) for entry in sorted(dated, key=lambda e: (e["follow_up_date"], e["id"]))
         ],
         "recent": [{**entry, "about": about(entry)} for entry in latest],
     }

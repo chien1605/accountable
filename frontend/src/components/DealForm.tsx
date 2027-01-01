@@ -12,32 +12,20 @@ type Props = {
   onClose: () => void;
 };
 
-export function DealForm({ deal, defaults, onClose }: Props) {
-  const organizations = useOrganizations();
-  const contacts = useContacts();
+/** The stage, and the probability and close date that follow from it. */
+function useDealTerms(deal: Deal | undefined, startStage: Stage) {
   const now = today();
-  const startStage: Stage = deal?.stage ?? defaults?.stage ?? "New";
   // What the form opens with, and returns to when the first stage is picked again.
   const [start] = useState(() => ({
     stage: startStage,
     probability: String(deal?.probability ?? USUAL_PROBABILITY[startStage]),
     closeDate: deal?.close_date ?? (isOpen(startStage) ? addDays(now, 30) : now),
   }));
-
-  const [name, setName] = useState(deal?.name ?? "");
-  const [organizationId, setOrganizationId] = useState(
-    deal ? deal.organization_id : (defaults?.organization_id ?? null),
-  );
-  const [contactId, setContactId] = useState(
-    deal ? deal.contact_id : (defaults?.contact_id ?? null),
-  );
-  const [value, setValue] = useState(deal ? String(deal.value) : "");
   const [stage, setStage] = useState<Stage>(start.stage);
   const [probability, setProbability] = useState(start.probability);
   const [closeDate, setCloseDate] = useState(start.closeDate);
   // Whether the date shown is one that picking Won or Lost put there.
   const [dateFromStage, setDateFromStage] = useState(!deal && !isOpen(start.stage));
-  const save = useSave<DealInput>("deals", deal?.id, onClose);
 
   function pickStage(next: Stage) {
     setStage(next);
@@ -57,14 +45,66 @@ export function DealForm({ deal, defaults, onClose }: Props) {
     }
   }
 
-  const number = (text: string) => (text === "" ? null : Number(text));
-  const theirs = (one: Contact) => one.organization_id === organizationId;
+  function pickCloseDate(date: string) {
+    setCloseDate(date);
+    setDateFromStage(false);
+  }
+
+  return { stage, probability, closeDate, pickStage, setProbability, pickCloseDate };
+}
+
+/** The text fields and links, as the form opens with them. */
+function startingFields(deal?: Deal, defaults?: Partial<DealInput>) {
+  if (deal) {
+    const { name, organization_id, contact_id, value } = deal;
+    return { name, organizationId: organization_id, contactId: contact_id, value: String(value) };
+  }
+  return {
+    name: "",
+    organizationId: defaults?.organization_id ?? null,
+    contactId: defaults?.contact_id ?? null,
+    value: "",
+  };
+}
+
+/** The contacts at the deal's organization come first. */
+function ContactOptions({
+  contacts,
+  organizationId,
+}: {
+  contacts: Contact[];
+  organizationId: number | null;
+}) {
   const option = (one: Contact) => (
     <option key={one.id} value={one.id}>
       {one.name}
     </option>
   );
-  const everyone = contacts.data ?? [];
+  if (!organizationId) return contacts.map(option);
+  const theirs = (one: Contact) => one.organization_id === organizationId;
+  return (
+    <>
+      <optgroup label="At this organization">{contacts.filter(theirs).map(option)}</optgroup>
+      <optgroup label="Others">{contacts.filter((one) => !theirs(one)).map(option)}</optgroup>
+    </>
+  );
+}
+
+const number = (text: string) => (text === "" ? null : Number(text));
+
+export function DealForm({ deal, defaults, onClose }: Props) {
+  const organizations = useOrganizations();
+  const contacts = useContacts();
+  const [start] = useState(() => startingFields(deal, defaults));
+  const [name, setName] = useState(start.name);
+  const [organizationId, setOrganizationId] = useState(start.organizationId);
+  const [contactId, setContactId] = useState(start.contactId);
+  const [value, setValue] = useState(start.value);
+  const { stage, probability, closeDate, pickStage, setProbability, pickCloseDate } = useDealTerms(
+    deal,
+    deal?.stage ?? defaults?.stage ?? "New",
+  );
+  const save = useSave<DealInput>("deals", deal?.id, onClose);
 
   return (
     <FormDialog
@@ -107,14 +147,7 @@ export function DealForm({ deal, defaults, onClose }: Props) {
           onChange={(event) => setContactId(Number(event.target.value) || null)}
         >
           <option value="">None</option>
-          {organizationId ? (
-            <>
-              <optgroup label="At this organization">{everyone.filter(theirs).map(option)}</optgroup>
-              <optgroup label="Others">{everyone.filter((one) => !theirs(one)).map(option)}</optgroup>
-            </>
-          ) : (
-            everyone.map(option)
-          )}
+          <ContactOptions contacts={contacts.data ?? []} organizationId={organizationId} />
         </select>
       </Field>
       <div className="field-row">
@@ -153,10 +186,7 @@ export function DealForm({ deal, defaults, onClose }: Props) {
             type="date"
             required
             value={closeDate}
-            onChange={(event) => {
-              setCloseDate(event.target.value);
-              setDateFromStage(false);
-            }}
+            onChange={(event) => pickCloseDate(event.target.value)}
           />
         </Field>
       </div>

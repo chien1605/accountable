@@ -93,12 +93,7 @@ export function ContactsTable({ contacts, title, defaults }: Props) {
         filters={
           <div className="segments" role="group" aria-label="Filter by status">
             {(["all", "lead", "qualified", "customer"] as const).map((one) => (
-              <button
-                key={one}
-                type="button"
-                aria-pressed={status === one}
-                onClick={() => setStatus(one)}
-              >
+              <button key={one} type="button" aria-pressed={status === one} onClick={() => setStatus(one)}>
                 {one === "all" ? "All" : STATUS_NAMES[one]}
               </button>
             ))}

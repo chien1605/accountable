@@ -9,7 +9,7 @@ from backend.database import activity, contact, deal, organization, stage_change
 
 
 def _count(conn: Connection, table: Table, where: ColumnElement) -> int:
-    return conn.scalar(select(func.count()).select_from(table).where(where))
+    return conn.execute(select(func.count()).select_from(table).where(where)).scalar_one()
 
 
 def _deals_of(organization_id: int):
@@ -32,9 +32,7 @@ def delete_organization(conn: Connection, organization_id: int) -> None:
     for deal_id in conn.scalars(_deals_of(organization_id)).all():
         delete_deal(conn, deal_id)
     conn.execute(
-        update(contact)
-        .where(contact.c.organization_id == organization_id)
-        .values(organization_id=None)
+        update(contact).where(contact.c.organization_id == organization_id).values(organization_id=None)
     )
     conn.execute(delete(organization).where(organization.c.id == organization_id))
 

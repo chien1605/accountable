@@ -73,9 +73,5 @@ function Page({ contact }: { contact: Loadable }) {
 
 export function ContactDetail() {
   const id = Number(useParams().id);
-  return (
-    <Loaded query={useContact(id)}>
-      {(contact) => <Page key={contact.id} contact={contact} />}
-    </Loaded>
-  );
+  return <Loaded query={useContact(id)}>{(contact) => <Page key={contact.id} contact={contact} />}</Loaded>;
 }

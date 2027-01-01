@@ -5,7 +5,7 @@ Everything here takes "today" as a value, so results do not depend on the day it
 
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, TypedDict
 
 STAGES = ("New", "Qualified", "Proposal", "Negotiation", "Won", "Lost")
 OPEN_STAGES = STAGES[:4]
@@ -22,6 +22,12 @@ NEW_DEAL_CLOSES_IN = timedelta(days=30)
 UPCOMING = timedelta(days=14)
 
 Row = Mapping[str, Any]
+
+
+class MonthWon(TypedDict):
+    month: str
+    revenue: int
+    count: int
 
 
 def is_open(stage: str) -> bool:
@@ -84,9 +90,11 @@ def last_twelve_months(today: date) -> list[str]:
     return [f"{m // 12:04d}-{m % 12 + 1:02d}" for m in range(this_month - 11, this_month + 1)]
 
 
-def monthly_won(deals: Iterable[Row], today: date) -> list[dict]:
+def monthly_won(deals: Iterable[Row], today: date) -> list[MonthWon]:
     """Revenue and deals won in each month, by close date. Empty months are zero."""
-    months = {month: {"month": month, "revenue": 0, "count": 0} for month in last_twelve_months(today)}
+    months: dict[str, MonthWon] = {
+        month: {"month": month, "revenue": 0, "count": 0} for month in last_twelve_months(today)
+    }
     for deal in deals:
         month = months.get(f"{deal['close_date']:%Y-%m}")
         if month and deal["stage"] == "Won":

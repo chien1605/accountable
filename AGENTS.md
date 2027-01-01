@@ -17,6 +17,10 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## Testing
 
-`npm test` runs every unit test (pytest and Vitest, with type checks) and every end-to-end test (Playwright, in Google Chrome). All three suites run even if one fails, and the command fails if any of them does.
+`npm run check` runs every check: formatting (Prettier, ruff), lint (ESLint, ruff, with a complexity limit of 15 per function), types (tsc, ty), secrets (gitleaks) and `npm test`. They all run even if one fails, and the command fails if any of them does.
 
-Run it before saying a piece of work is finished, and fix what fails.
+Run it before saying a piece of work is finished, and fix what fails. Don't weaken a rule or a coverage limit to make it pass; if a rule doesn't suit the project, ask first.
+
+- `npm run check:quick`: the same without the end-to-end tests, for use while working
+- `npm run format`: fixes the formatting
+- `npm test`: the tests alone, which are pytest and Vitest (with type checks and at least 80% coverage each) and Playwright in Google Chrome

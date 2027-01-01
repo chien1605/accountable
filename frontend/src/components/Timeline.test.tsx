@@ -1,6 +1,6 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TimelineEntry } from "../api/types";
 import { fakeServer, renderInApp } from "../test/render";
 import { Timeline } from "./Timeline";
@@ -40,8 +40,9 @@ const ENTRIES: TimelineEntry[] = [
   },
 ];
 
-function show(resource: "contacts" | "deals") {
-  const sent = fakeServer({ [`GET /${resource}/8/timeline`]: ENTRIES });
+function show(resource: "contacts" | "deals", answers: Record<string, unknown> = {}) {
+  const sent = fakeServer(answers);
+  answers[`GET /${resource}/8/timeline`] ??= ENTRIES;
   renderInApp(<Timeline resource={resource} id={8} />);
   return sent;
 }
@@ -49,6 +50,11 @@ function show(resource: "contacts" | "deals") {
 async function entry(text: string) {
   return within((await screen.findByText(text)).closest("li")!);
 }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 5, 15, 12));
+});
 
 describe("Timeline", () => {
   it("says overdue in words", async () => {
@@ -70,10 +76,7 @@ describe("Timeline", () => {
     show("contacts");
 
     for (const text of ["Send the quote", "Moved from Proposal to Negotiation"]) {
-      expect((await entry(text)).getByRole("link", { name: "Pumps" })).toHaveAttribute(
-        "href",
-        "/deals/4",
-      );
+      expect((await entry(text)).getByRole("link", { name: "Pumps" })).toHaveAttribute("href", "/deals/4");
     }
     expect((await entry("Met at the fair")).queryByRole("link")).not.toBeInTheDocument();
   });
@@ -103,5 +106,100 @@ describe("Timeline", () => {
         done: true,
       },
     });
+  });
+
+  it("shows what happened and when, in the order the server gives", async () => {
+    show("deals");
+    await screen.findByText("Send the quote");
+
+    const items = screen.getAllByRole("listitem");
+
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveTextContent("Send the quoteCall, 10 Jun, 09:00");
+    expect(items[3]).toHaveTextContent("Moved from Proposal to Negotiation9 Jun");
+  });
+
+  it("says when nothing has happened", async () => {
+    show("deals", { "GET /deals/8/timeline": [] });
+
+    expect(await screen.findByText("Nothing has happened yet.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log activity" })).toBeInTheDocument();
+  });
+
+  it("says when it cannot be loaded", async () => {
+    const gone = new Response(JSON.stringify({ detail: "Deal not found" }), { status: 404 });
+    show("deals", { "GET /deals/8/timeline": gone });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Deal not found");
+  });
+
+  it("shows a follow-up as done once it is marked", async () => {
+    const answers: Record<string, unknown> = {};
+    show("deals", answers);
+    const button = await screen.findByRole("button", { name: "Mark done: Send the quote" });
+    expect((await entry("Met at the fair")).queryByRole("button", { name: /^Mark done/ })).toBeNull();
+
+    answers["GET /deals/8/timeline"] = [{ ...ENTRIES[0], done: true, overdue: false }];
+    await userEvent.click(button);
+
+    expect(await screen.findByText("Followed up 12 Jun")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Mark done/ })).not.toBeInTheDocument();
+  });
+
+  it("says why a follow-up could not be marked done", async () => {
+    const locked = new Response(JSON.stringify({ detail: "The database is locked" }), { status: 500 });
+    show("deals", { "PUT /activities/1": locked });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Mark done: Send the quote" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("The database is locked");
+  });
+
+  it.each([
+    ["contacts", { contact_id: 8, deal_id: null }],
+    ["deals", { contact_id: null, deal_id: 8 }],
+  ] as const)("logs an activity against the record, from %s", async (resource, link) => {
+    const sent = show(resource);
+
+    await userEvent.click(screen.getByRole("button", { name: "Log activity" }));
+    await userEvent.type(screen.getByLabelText("Description"), "Agreed terms");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(sent.find((request) => request.method === "POST")).toMatchObject({
+      path: "/activities",
+      body: { ...link, description: "Agreed terms" },
+    });
+  });
+
+  it("edits an activity", async () => {
+    const sent = show("deals");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Edit Send the quote" }));
+    const form = within(screen.getByRole("dialog", { name: "Edit activity" }));
+    await userEvent.type(form.getByLabelText("Description"), " again");
+    await userEvent.click(form.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(sent.find((request) => request.method === "PUT")).toMatchObject({
+      path: "/activities/1",
+      body: { description: "Send the quote again" },
+    });
+  });
+
+  it("asks before deleting an activity", async () => {
+    const answers: Record<string, unknown> = {};
+    const sent = show("deals", answers);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Delete Send the quote" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Delete this activity?" }));
+    expect(sent.map((request) => request.method)).toEqual(["GET"]);
+
+    answers["GET /deals/8/timeline"] = ENTRIES.slice(1);
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(screen.queryByText("Send the quote")).not.toBeInTheDocument());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(sent).toContainEqual({ method: "DELETE", path: "/activities/1", body: undefined });
   });
 });

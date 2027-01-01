@@ -23,8 +23,7 @@ test("keeps working when the internet goes off", async ({ page }) => {
 
 test("all five sections show the sample data", async ({ page }) => {
   await page.goto("/");
-  const open = (name: string) =>
-    page.getByRole("navigation").getByRole("link", { name }).click();
+  const open = (name: string) => page.getByRole("navigation").getByRole("link", { name }).click();
   await expect(page.getByRole("region", { name: "Open pipeline", exact: true })).toContainText(
     "16 open deals",
   );

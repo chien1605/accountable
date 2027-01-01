@@ -15,8 +15,7 @@ const WITHOUT: Partial<Record<Resource, string>> = {
 };
 
 function describe(resource: Resource, { deleted, kept }: Impact): string[] {
-  const counted = (counts: Record<string, number>) =>
-    Object.entries(counts).filter(([, count]) => count > 0);
+  const counted = (counts: Record<string, number>) => Object.entries(counts).filter(([, count]) => count > 0);
   const gone = counted(deleted).map(([noun, count]) => plural(count, ...NOUNS[noun]));
   const lines = gone.length ? [`This also deletes ${gone.join(" and ")}.`] : [];
   for (const [noun, count] of counted(kept)) {

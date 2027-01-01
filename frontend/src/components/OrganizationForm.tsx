@@ -18,8 +18,7 @@ export function OrganizationForm({
   });
   const save = useSave<OrganizationInput>("organizations", organization?.id, onClose);
   const set =
-    (key: keyof OrganizationInput) =>
-    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (key: keyof OrganizationInput) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setValues({ ...values, [key]: event.target.value });
 
   return (

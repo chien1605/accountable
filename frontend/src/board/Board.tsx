@@ -13,8 +13,7 @@ type Props = {
 export function Board({ deals, onMove, onAdd }: Props) {
   function onDragEnd({ draggableId, source, destination }: DropResult) {
     if (!destination) return;
-    const same =
-      destination.droppableId === source.droppableId && destination.index === source.index;
+    const same = destination.droppableId === source.droppableId && destination.index === source.index;
     if (same) return;
     onMove({
       id: Number(draggableId),

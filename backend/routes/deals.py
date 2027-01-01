@@ -1,10 +1,10 @@
 from datetime import date, datetime
 
 from fastapi import APIRouter
-from sqlalchemy import ColumnElement, Connection, insert, select, update
+from sqlalchemy import ColumnElement, Connection, select, update
 
 from backend import deletes, rules
-from backend.database import contact, deal, organization, stage_change
+from backend.database import contact, deal, insert_row, organization, stage_change
 from backend.routes import Db, Now, Today, check_link, fetch, find
 from backend.schemas import Deal, DealIn, Impact, MoveIn
 
@@ -28,8 +28,7 @@ def deal_rows(conn: Connection, today: date, *where: ColumnElement) -> list[dict
         .order_by(deal.c.position, deal.c.id)
     )
     return [
-        {**row, "late": rules.is_late(row["stage"], row["close_date"], today)}
-        for row in fetch(conn, query)
+        {**row, "late": rules.is_late(row["stage"], row["close_date"], today)} for row in fetch(conn, query)
     ]
 
 
@@ -75,26 +74,24 @@ def save_deal(
     changes_stage = saved is None or saved["stage"] != values["stage"]
 
     if saved is None:
-        deal_id = conn.execute(insert(deal).values(**values, position=0)).inserted_primary_key[0]
+        deal_id = insert_row(conn, deal, **values, position=0)
     else:
         deal_id = saved["id"]
         conn.execute(update(deal).where(deal.c.id == deal_id).values(**values))
 
     if changes_stage:
-        conn.execute(
-            insert(stage_change).values(
-                deal_id=deal_id,
-                from_stage=None if saved is None else saved["stage"],
-                to_stage=values["stage"],
-                changed_at=now,
-            )
+        insert_row(
+            conn,
+            stage_change,
+            deal_id=deal_id,
+            from_stage=None if saved is None else saved["stage"],
+            to_stage=values["stage"],
+            changed_at=now,
         )
     if changes_stage or index is not None:
         place(conn, deal_id, values["stage"], index)
     if rules.is_win(values["stage"], saved) and values["contact_id"] is not None:
-        conn.execute(
-            update(contact).where(contact.c.id == values["contact_id"]).values(status="customer")
-        )
+        conn.execute(update(contact).where(contact.c.id == values["contact_id"]).values(status="customer"))
     return deal_id
 
 

@@ -1,12 +1,15 @@
 ## How to run
 
-You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome (for the tests only).
+You need [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/). The tests also need Google Chrome, and the checks need [gitleaks](https://github.com/gitleaks/gitleaks).
 
 ```
-npm install     once, with internet: installs the packages and the Python environment
-npm run dev     every time, works offline: then open http://127.0.0.1:5173
-npm test        runs all the tests
-npm run seed    resets to the sample data, erasing your changes
+npm install           once, with internet: installs the packages and the Python environment
+npm run dev           every time, works offline: then open http://127.0.0.1:5173
+npm run check         runs all the checks and tests
+npm run check:quick   the same without the end-to-end tests
+npm run format        fixes the formatting
+npm test              runs all the tests
+npm run seed          resets to the sample data, erasing your changes
 ```
 
 Stop the app with Ctrl+C. On Windows, answer Y if it asks to terminate the batch job. Your data is in `data/accountable.db`.
@@ -27,6 +30,19 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - `npm test` now also runs while the app is running.
 - 2027-01-01: reorganized the docs. `docs/spec.md` now describes the whole product as it stands, and each change's intent and plan are in `docs/changes/<branch name>/`, starting with `mvp`.
 - 2027-01-01: added `docs/STANDARDS.md` to what agents read and what reviews check.
+- 2027-01-01: added `npm run check`, `check:quick` and `format`. To pass them, split the two longest forms, fixed type errors in the backend and added frontend tests. TypeScript 7 does the type checks, and ESLint reads the code with TypeScript 6 (both are aliased in `package.json`) until typescript-eslint supports 7.
+
+### Known issues
+
+Found while writing tests, not yet fixed.
+
+- Board: if two queued moves fail and the reload fails too (the app has stopped), the first card can stay where it was dropped.
+- A follow-up date that is cleared stays marked done, so a date added later arrives already done.
+- Short money rounds `$999,950` to `$1000k` rather than `$1M`.
+- An address such as `/deals/abc` shows a technical message.
+- The Website column sorts with the `https://` that it does not show.
+- The dashboard says "Up 0%" for a fall of under half a percent.
+- The overdue follow-ups card shows initials only, so a screen reader gets no names.
 
 ### Still to check
 

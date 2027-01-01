@@ -69,6 +69,18 @@ describe("a move", () => {
     expect(openTotals(moved).value).toBe(8000);
   });
 
+  it("reopening a closed deal keeps its date, and marks it late if that has passed", () => {
+    const won = [deal(5, "Won", 0, { close_date: "2026-06-01", probability: 100 })];
+
+    const moved = moveDeal(won, { id: 5, stage: "Negotiation", position: 0 }, TODAY);
+
+    expect(moved[0]).toMatchObject({ close_date: "2026-06-01", probability: 75, late: true });
+  });
+
+  it("of a card that is no longer there changes nothing", () => {
+    expect(moveDeal(DEALS, { id: 99, stage: "Won", position: 0 }, TODAY)).toEqual(DEALS);
+  });
+
   it("is undone when saving it fails", async () => {
     fakeServer({
       "POST /deals/1/move": new Response(JSON.stringify({ detail: "No space" }), { status: 500 }),
@@ -87,5 +99,17 @@ describe("a move", () => {
 
     await waitFor(() => expect(result.current.error?.message).toBe("No space"));
     expect(client.getQueryData(["deals"])).toEqual(DEALS);
+  });
+});
+
+describe("a column", () => {
+  it("is in position order, then the order the deals were added", () => {
+    const deals = [deal(7, "New", 1), deal(6, "New", 1), deal(8, "New", 0), deal(9, "Won", 0)];
+
+    expect(ids(deals, "New")).toEqual([8, 6, 7]);
+  });
+
+  it("with no cards totals nothing", () => {
+    expect(totals([])).toEqual({ count: 0, value: 0, expected: 0 });
   });
 });
