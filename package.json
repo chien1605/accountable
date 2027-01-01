@@ -15,16 +15,17 @@
     "dev:web": "npm run dev --workspace frontend",
     "check": "concurrently --max-processes 1 --prefix none --timings npm:format:check:web npm:format:check:api npm:lint:web npm:lint:api npm:types:web npm:types:e2e npm:types:api npm:secrets:history npm:secrets:files npm:test",
     "check:quick": "concurrently --max-processes 1 --prefix none --timings npm:format:check:web npm:format:check:api npm:lint:web npm:lint:api npm:types:web npm:types:e2e npm:types:api npm:secrets:history npm:secrets:files npm:test:api npm:test:web",
-    "format": "prettier --write frontend e2e eslint.config.js && uv run --offline ruff format backend",
-    "format:check:web": "prettier --check frontend e2e eslint.config.js",
+    "format": "prettier --write frontend e2e .claude/hooks eslint.config.js && uv run --offline ruff format backend",
+    "format:check:web": "prettier --check frontend e2e .claude/hooks eslint.config.js",
     "format:check:api": "uv run --offline ruff format --check backend",
-    "lint:web": "eslint --max-warnings 0 frontend e2e eslint.config.js",
+    "lint:web": "eslint --max-warnings 0 frontend e2e .claude/hooks eslint.config.js",
     "lint:api": "uv run --offline ruff check backend",
     "types:web": "tsc --project frontend",
     "types:e2e": "tsc --project e2e",
     "types:api": "uv run --offline ty check --error-on-warning backend",
     "secrets:history": "gitleaks git --redact --no-banner .",
     "secrets:files": "gitleaks dir --redact --no-banner --config .gitleaks-dir.toml .",
+    "secrets:staged": "gitleaks git --pre-commit --staged --redact --no-banner .",
     "test": "concurrently --max-processes 1 --prefix none --timings --names api,web,e2e \"npm:test:api\" \"npm:test:web\" \"npm:test:e2e\"",
     "test:api": "uv run --offline pytest --cov",
     "test:web": "npm run test --workspace frontend",
@@ -40,6 +41,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react-hooks": "7.1.1",
+    "lefthook": "2.3.3",
     "prettier": "3.10.3",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.79.0"
@@ -48,5 +50,8 @@
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
     }
+  },
+  "allowScripts": {
+    "lefthook@2.3.3": true
   }
 }

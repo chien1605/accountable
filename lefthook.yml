@@ -1,0 +1,28 @@
+# Runs before each commit. The tests are left out to keep it quick: npm run check runs them.
+glob_matcher: doublestar
+
+pre-commit:
+  jobs:
+    - name: format web
+      glob: ["frontend/**", "e2e/**", ".claude/hooks/**", "eslint.config.js"]
+      run: npx --no -- prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format api
+      glob: "backend/**/*.py"
+      run: uv run --offline ruff format {staged_files}
+      stage_fixed: true
+    - group:
+        parallel: true
+        jobs:
+          - name: lint web
+            run: npm run lint:web
+          - name: lint api
+            run: npm run lint:api
+          - name: types web
+            run: npm run types:web
+          - name: types e2e
+            run: npm run types:e2e
+          - name: types api
+            run: npm run types:api
+          - name: secrets
+            run: npm run secrets:staged

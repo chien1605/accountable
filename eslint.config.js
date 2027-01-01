@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 export default defineConfig(
   globalIgnores(["**/coverage/", "test-results/"]),
   {
-    files: ["frontend/**/*.{ts,tsx}", "e2e/**/*.ts", "eslint.config.js"],
+    files: ["frontend/**/*.{ts,tsx}", "e2e/**/*.ts", ".claude/hooks/*.mjs", "eslint.config.js"],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     rules: { complexity: ["error", 15] },
   },

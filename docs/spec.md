@@ -218,6 +218,8 @@ The data is fixed (not random) and its dates are relative to the day it is loade
 
 `npm run check` runs the formatting, lint, type and secret checks and then `npm test`, and fails if any of them does. `npm run check:quick` leaves out Playwright. The secret check is gitleaks, over the git history and the working folder. In the working folder it skips `.env`, `.venv/` and `test-results/`, which git ignores.
 
+Before each commit, lefthook formats the staged files, then runs the lint and type checks, and gitleaks on what is staged. It runs no tests.
+
 - **pytest**: deal rules, each delete case, records and input checks, timelines, dashboard figures, moves and ordering, seeding and reset.
 - **Vitest**, with type checks: every screen and component against a pretend server, including forms, tables, charts, delete messages and moving cards by keyboard, and the formatting and board rules in `lib/`.
 - **Playwright**, in Google Chrome: each section end to end, restart and reset, dates west of UTC, empty and error states, and screenshots of the screens in `test-results/screens/`. Tests fail on unexpected console errors or warnings, and on any request that leaves the computer.

@@ -3,7 +3,7 @@
 You need [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/). The tests also need Google Chrome, and the checks need [gitleaks](https://github.com/gitleaks/gitleaks).
 
 ```
-npm install           once, with internet: installs the packages and the Python environment
+npm install           once, with internet: installs the packages, the Python environment and the git hook
 npm run dev           every time, works offline: then open http://127.0.0.1:5173
 npm run check         runs all the checks and tests
 npm run check:quick   the same without the end-to-end tests
@@ -31,6 +31,7 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - 2027-01-01: reorganized the docs. `docs/spec.md` now describes the whole product as it stands, and each change's intent and plan are in `docs/changes/<branch name>/`, starting with `mvp`.
 - 2027-01-01: added `docs/STANDARDS.md` to what agents read and what reviews check.
 - 2027-01-01: added `npm run check`, `check:quick` and `format`. To pass them, split the two longest forms, fixed type errors in the backend and added frontend tests. TypeScript 7 does the type checks, and ESLint reads the code with TypeScript 6 (both are aliased in `package.json`) until typescript-eslint supports 7.
+- 2027-01-01: added three hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and for Claude Code a `check:quick` run at the end of each turn and a block on editing `.env`. The last two are in `.claude/`, so other coding agents don't get them.
 
 ### Known issues
 

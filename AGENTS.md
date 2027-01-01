@@ -24,3 +24,9 @@ Run it before saying a piece of work is finished, and fix what fails. Don't weak
 - `npm run check:quick`: the same without the end-to-end tests, for use while working
 - `npm run format`: fixes the formatting
 - `npm test`: the tests alone, which are pytest and Vitest (with type checks and at least 80% coverage each) and Playwright in Google Chrome
+
+## Hooks
+
+- `lefthook.yml`: before each commit, formats the staged files, then runs lint and types on the folder and gitleaks on the staged changes. No tests. `npm install` sets it up.
+- `.claude/hooks/check-on-stop.mjs`: when Claude Code finishes a turn, runs `npm run check:quick` and hands back any failure, once.
+- `.claude/hooks/protect-env.mjs`: stops Claude Code from editing `.env`. It also refuses any shell command that names the file.
