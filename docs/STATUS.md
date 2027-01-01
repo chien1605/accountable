@@ -26,6 +26,7 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - Match to mockup A: dashboard and pipeline measured against the mockup in the browser and corrected (spacing, charts, tooltips, sidebar, drag outline). The sample data's follow-ups and recent activity still differ from the mockup's. Side-by-side pictures are in `docs/screenshots/`.
 - `npm test` now also runs while the app is running.
 - 2027-01-01: reorganized the docs. `docs/spec.md` now describes the whole product as it stands, and each change's intent and plan are in `docs/changes/<branch name>/`, starting with `mvp`.
+- 2027-01-01: added `docs/STANDARDS.md` to what agents read and what reviews check.
 
 ### Still to check
 
