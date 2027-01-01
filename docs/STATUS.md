@@ -13,7 +13,7 @@ Stop the app with Ctrl+C. On Windows, answer Y if it asks to terminate the batch
 
 ## Progress
 
-The MVP is built. All eight phases of `docs/plan.md` are done, but it is not signed off: see "Still to check".
+The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but it is not signed off: see "Still to check". The success criteria numbered below are in `docs/changes/mvp/intent.md`.
 
 - Phase 1, skeleton and early checks: done. Drag and drop works with columns that scroll, on a page that scrolls sideways.
 - Phase 2, data: done. Tables, deal rules, sample data and `npm run seed`. The database is `data/accountable.db`.
@@ -25,6 +25,7 @@ The MVP is built. All eight phases of `docs/plan.md` are done, but it is not sig
 - Phase 8, finish: done on Windows. Every screen compared with mockup A and the brand at 1280px and 1440px wide, empty and error states, and install and run from a clean copy of the files. `npm test` takes a screenshot of each screen into `test-results/screens/`.
 - Match to mockup A: dashboard and pipeline measured against the mockup in the browser and corrected (spacing, charts, tooltips, sidebar, drag outline). The sample data's follow-ups and recent activity still differ from the mockup's. Side-by-side pictures are in `docs/screenshots/`.
 - `npm test` now also runs while the app is running.
+- 2027-01-01: reorganized the docs. `docs/spec.md` now describes the whole product as it stands, and each change's intent and plan are in `docs/changes/<branch name>/`, starting with `mvp`.
 
 ### Still to check
 
@@ -35,7 +36,7 @@ The MVP is built. All eight phases of `docs/plan.md` are done, but it is not sig
 
 Before the build:
 
-- 2026-12-26: clarified `docs/intent.md` through an interview: what deleting does to linked records, which links are required, the usual probability of each stage, what closing a deal changes, what a contact's timeline includes, and the dashboard's time ranges.
+- 2026-12-26: clarified `docs/changes/mvp/intent.md` through an interview: what deleting does to linked records, which links are required, the usual probability of each stage, what closing a deal changes, what a contact's timeline includes, and the dashboard's time ranges.
 - 2026-12-26: wrote `docs/spec.md`, the requirements and design for the MVP.
 - 2026-12-26: made three dashboard and pipeline mockups (A, B, C) with screenshots in `docs/mockups/`. Mockup A was chosen.
-- 2026-12-27: wrote `docs/plan.md`: files, eight phases, risks and tests.
+- 2026-12-27: wrote `docs/changes/mvp/plan.md`: files, eight phases, risks and tests.
