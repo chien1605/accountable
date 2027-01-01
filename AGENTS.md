@@ -19,6 +19,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 `npm run check` runs every check: formatting (Prettier, ruff), lint (ESLint, ruff, with a complexity limit of 15 per function), types (tsc, ty), secrets (gitleaks) and `npm test`. They all run even if one fails, and the command fails if any of them does.
 
+GitHub Actions runs it on every push (`.github/workflows/ci.yml`).
+
 Run it before saying a piece of work is finished, and fix what fails. Don't weaken a rule or a coverage limit to make it pass; if a rule doesn't suit the project, ask first.
 
 - `npm run check:quick`: the same without the end-to-end tests, for use while working

@@ -32,6 +32,7 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - 2027-01-01: added `docs/STANDARDS.md` to what agents read and what reviews check.
 - 2027-01-01: added `npm run check`, `check:quick` and `format`. To pass them, split the two longest forms, fixed type errors in the backend and added frontend tests. TypeScript 7 does the type checks, and ESLint reads the code with TypeScript 6 (both are aliased in `package.json`) until typescript-eslint supports 7.
 - 2027-01-01: added three hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and for Claude Code a `check:quick` run at the end of each turn and a block on editing `.env`. The last two are in `.claude/`, so other coding agents don't get them.
+- 2027-01-01: added CI (`.github/workflows/ci.yml`): gitleaks, then `npm run check`, on every push. Its steps passed in an Ubuntu 26.04 container, the first run of the project on Linux. It has not run on GitHub yet.
 
 ### Known issues
 
@@ -50,7 +51,7 @@ Found while writing tests, not yet fixed.
 - Criterion 8: a person uses every section and action in Chrome, with the console open. So far only scripts have driven it.
 - Criterion 7: look through the screens yourself.
 - With the network off: `npm run dev`, then use the app. The tests only check that no request leaves `127.0.0.1`.
-- Mac and Linux: never run there.
+- Mac: never run there. Linux: only the checks, in a container; nobody has used the app there.
 
 Before the build:
 

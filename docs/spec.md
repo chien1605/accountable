@@ -220,6 +220,8 @@ The data is fixed (not random) and its dates are relative to the day it is loade
 
 Before each commit, lefthook formats the staged files, then runs the lint and type checks, and gitleaks on what is staged. It runs no tests.
 
+On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) scans the git history with gitleaks, then runs `npm run check` on Ubuntu, with the Google Chrome on the runner. A run that fails in Playwright keeps its report, with the traces of the failed tests.
+
 - **pytest**: deal rules, each delete case, records and input checks, timelines, dashboard figures, moves and ordering, seeding and reset.
 - **Vitest**, with type checks: every screen and component against a pretend server, including forms, tables, charts, delete messages and moving cards by keyboard, and the formatting and board rules in `lib/`.
 - **Playwright**, in Google Chrome: each section end to end, restart and reset, dates west of UTC, empty and error states, and screenshots of the screens in `test-results/screens/`. Tests fail on unexpected console errors or warnings, and on any request that leaves the computer.
