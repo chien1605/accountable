@@ -32,16 +32,20 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - 2027-01-01: added `docs/STANDARDS.md` to what agents read and what reviews check.
 - 2027-01-01: added `npm run check`, `check:quick` and `format`. To pass them, split the two longest forms, fixed type errors in the backend and added frontend tests. TypeScript 7 does the type checks, and ESLint reads the code with TypeScript 6 (both are aliased in `package.json`) until typescript-eslint supports 7.
 - 2027-01-01: added three hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and for Claude Code a `check:quick` run at the end of each turn and a block on editing `.env`. The last two are in `.claude/`, so other coding agents don't get them.
-- 2027-01-01: added CI (`.github/workflows/ci.yml`): gitleaks, then `npm run check`, on every push. Its steps passed in an Ubuntu 26.04 container, the first run of the project on Linux. It has not run on GitHub yet.
+- 2027-01-01: added CI (`.github/workflows/ci.yml`): gitleaks, then `npm run check`, on every push. Its steps passed in an Ubuntu 26.04 container, the first run of the project on Linux. It has since been pushed to GitHub; how its runs went there is not recorded here.
 - 2027-01-02: added `docs/IMPROVE.md`: at Deploy, what went wrong on a change goes back into the instructions and checks.
 - 2027-01-02: added dark mode, all five phases of `docs/changes/dark-mode/plan.md`. A toggle at the bottom of the sidebar switches, and the browser remembers. Every colour is now a variable in `tokens.css`, and unit tests keep it that way and check the contrast of the dark pairs. Light mode matched pictures taken before the change, pixel for pixel, on every screen and dialog (toggle hidden) and in hover, tooltip and drag states. Screenshots of the dashboard and pipeline in both modes are in the change folder; `npm test` now pictures every screen in both.
+- 2027-01-02: followed `docs/IMPROVE.md` for dark mode. `AGENTS.md` now asks for the spec to be kept in step with what is built, and the review findings still open are under "Known issues".
 
 ### Known issues
 
-Found while writing tests, not yet fixed.
+Found while writing tests or in review, not yet fixed. The MVP's review rated the first three Important.
 
+- The backend accepts any `Host` header, so a website could get at your data by DNS rebinding while the app runs.
+- Delete a record from its own page, then press Back: the deleted record shows again.
+- A follow-up marked done stays done when its date is changed or cleared, so the new date arrives already done.
+- If the browser refuses to store data, the dark mode toggle turns the page dark and cannot turn it back until a reload.
 - Board: if two queued moves fail and the reload fails too (the app has stopped), the first card can stay where it was dropped.
-- A follow-up date that is cleared stays marked done, so a date added later arrives already done.
 - Short money rounds `$999,950` to `$1000k` rather than `$1M`.
 - An address such as `/deals/abc` shows a technical message.
 - The Website column sorts with the `https://` that it does not show.

@@ -212,7 +212,7 @@ Every screen should be sharp, modern and professional, and a pleasure to use, in
 | Proposal | `#F78C6B` | `#A8431F` | `#FBAE96` |
 | Negotiation | `#118AB2` | `#0C6A8A` | `#6FC3E0` |
 | Won | `#036B50` | `#036B50` | `#6EE7C5` |
-| Lost | `#9AAAB1` | `#4F6670` | `#9AAAB1` |
+| Lost | `#9AAAB1` | none | none |
 | Late, overdue | `#EF476F` | `#B81E47` | `#FF8FA8` |
 
 Colour is never the only signal: stages are named, and late and overdue items carry a word as well.

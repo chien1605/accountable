@@ -15,6 +15,8 @@ Of the change folders, read only the current change's, the one named after the b
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When what you build differs from `docs/spec.md`, or adds something it doesn't describe, update the spec as part of the same change.
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Testing
