@@ -36,3 +36,4 @@ Run it before saying a piece of work is finished, and fix what fails. Don't weak
 - `lefthook.yml`: before each commit, formats the staged files, then runs lint and types on the folder and gitleaks on the staged changes. No tests. `npm install` sets it up.
 - `.claude/hooks/check-on-stop.mjs`: when Claude Code finishes a turn, runs `npm run check:quick` and hands back any failure, once.
 - `.claude/hooks/protect-env.mjs`: stops Claude Code from editing `.env`. It also refuses any shell command that names the file.
+- `.claude/hooks/read-only-bash.mjs`: for the `reviewer` subagent alone (set in `.claude/agents/reviewer.md`), lets through only shell commands that read.

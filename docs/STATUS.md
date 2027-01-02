@@ -36,6 +36,7 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - 2027-01-02: added `docs/IMPROVE.md`: at Deploy, what went wrong on a change goes back into the instructions and checks.
 - 2027-01-02: added dark mode, all five phases of `docs/changes/dark-mode/plan.md`. A toggle at the bottom of the sidebar switches, and the browser remembers. Every colour is now a variable in `tokens.css`, and unit tests keep it that way and check the contrast of the dark pairs. Light mode matched pictures taken before the change, pixel for pixel, on every screen and dialog (toggle hidden) and in hover, tooltip and drag states. Screenshots of the dashboard and pipeline in both modes are in the change folder; `npm test` now pictures every screen in both.
 - 2027-01-02: followed `docs/IMPROVE.md` for dark mode. `AGENTS.md` now asks for the spec to be kept in step with what is built, and the review findings still open are under "Known issues".
+- 2027-01-02: added two Claude Code subagents in `.claude/agents/`, both on Sonnet. `reviewer` reviews a branch against `docs/REVIEW.md`, and a hook lets its shell only read. `ui-check` checks the running app against the brand and the spec, with screenshots in `.playwright-mcp/`. Neither has been run yet.
 
 ### Known issues
 
