@@ -24,8 +24,8 @@ Accountable is a business management system: a sales CRM that is meant to grow i
 - G2. One person, no sign-in. The servers listen only on `127.0.0.1`.
 - G3. Every change is saved at once and survives a refresh and a restart.
 - G4. `npm run seed` resets to the sample data, erasing your changes, whether or not the app is running.
-- G5. Light mode, laptop or desktop screens (1280px wide and up).
-- G6. Not included: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- G5. Light mode by default, with a dark mode. A toggle on every page switches between them. The choice is kept in the browser, so it survives a reload, a restart and `npm run seed`; another browser starts in light mode. Laptop or desktop screens (1280px wide and up).
+- G6. Not included: sign-in, user accounts or several users; following the device's own light or dark setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ### Records
 
@@ -90,6 +90,8 @@ SQLite file: data/accountable.db
 
 The backend owns the rules and the dashboard figures. The frontend repeats a few rules so that it can respond at once: the usual values in the deal form, and moves, late marks and totals on the board (`frontend/src/lib/`). A change to those rules has to be made in both places.
 
+The choice of light or dark mode is kept in the browser's local storage. The backend knows nothing about it.
+
 "Today" is the computer's local date. Dates are stored as dates and times as local times, with no time zone conversion.
 
 The app runs from the two development servers; there is no production build or deployment. The database path can be set with `ACCOUNTABLE_DB` and the ports with `UVICORN_PORT` and `ACCOUNTABLE_WEB_PORT`, which the end-to-end tests use to run a copy of their own.
@@ -122,7 +124,7 @@ data/                 database file (ignored by git)
 | Fonts | @fontsource |
 | Running both servers | concurrently |
 
-Styling is plain CSS with the brand colours as variables.
+Styling is plain CSS. Every colour is a variable in `frontend/src/styles/tokens.css`, with its value for each mode. Components and charts use the variables and set no colours of their own.
 
 ### Data model
 
@@ -157,7 +159,7 @@ Invalid input, including a link to a record that does not exist, returns 422 wit
 
 ### Screens
 
-A sidebar holds the five sections and the tagline "Know what to do next." Each record has its own page and address, with Edit and Delete. Adding and editing happen in a dialog.
+A sidebar holds the five sections and, at the bottom, the light and dark toggle above the tagline "Know what to do next." The toggle is an icon and a label naming the mode it switches to: "Dark mode" or "Light mode". Each record has its own page and address, with Edit and Delete. Adding and editing happen in a dialog.
 
 | Screen | Contents |
 |---|---|
@@ -185,24 +187,33 @@ In the funnel a deal counts at every stage up to the furthest one it has ever re
 
 ### Look
 
-Every screen should be sharp, modern and professional, and a pleasure to use. The brand guidelines take priority over any general design guidance. The dashboard should be visually striking; it and the pipeline follow mockup A (`docs/mockups/a-dashboard.png` and `a-pipeline.png`).
+Every screen should be sharp, modern and professional, and a pleasure to use, in both modes. The brand guidelines take priority over any general design guidance. The dashboard should be visually striking; it and the pipeline follow mockup A (`docs/mockups/a-dashboard.png` and `a-pipeline.png`). The mockup shows light mode; dark mode has the same layout.
 
-- Page `#F0F4F5`; white panels with rounded corners, no outlines, no single-edge borders.
-- Text in Midnight `#073B4C`. Instrument Sans for headings and body, JetBrains Mono for numbers and money, Instrument Serif only for the tagline. The fonts ship with the app.
-- Primary buttons Sea Green with Midnight text. Delete buttons in the darker Raspberry with white text.
-- Brand colours for large shapes; darker shades behind or for small text, so that it stays readable.
+| | Light mode | Dark mode |
+|---|---|---|
+| Page | `#F0F4F5` | `#04232E` |
+| Panels, cards, dialogs and sidebar | white | black |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Muted text | `#5B717B` | `#94A9B1` |
+
+- Panels have rounded corners, no outlines and no single-edge borders.
+- Everything follows the mode, including charts and their tooltips, messages and the browser's own controls (date pickers, drop-downs and scroll bars). What stands out in light mode, such as this month's bar, also stands out in dark mode. A reload in dark mode does not flash light first.
+- In dark mode, text has a contrast of at least 4.5:1 with what is behind it, or 3:1 for large text (WCAG AA).
+- Instrument Sans for headings and body, JetBrains Mono for numbers and money, Instrument Serif only for the tagline. The fonts ship with the app.
+- Primary buttons Sea Green with Midnight text. Delete buttons in the darker Raspberry with white text. Both are the same in either mode.
+- Brand colours for large shapes, the same in both modes. Small text uses darker shades in light mode and lighter shades in dark mode, so that it stays readable.
 - No gradient fills, apart from the faint one under the line chart.
 - Plain, short labels, no exclamation marks. Money is shown as `$12,500`, shortened where space is tight (`$67.3k`). Dates are shown as `16 Jan`, with the year when it is not this one.
 
-| Use | Fill | Small text |
-|---|---|---|
-| New | `#06D6A0` | `#036B50` |
-| Qualified | `#FFC145` | `#8A5A00` |
-| Proposal | `#F78C6B` | `#A8431F` |
-| Negotiation | `#118AB2` | `#0C6A8A` |
-| Won | `#036B50` | `#036B50` |
-| Lost | `#9AAAB1` | `#4F6670` |
-| Late, overdue | `#EF476F` | `#B81E47` |
+| Use | Fill | Small text, light | Small text, dark |
+|---|---|---|---|
+| New | `#06D6A0` | `#036B50` | `#6EE7C5` |
+| Qualified | `#FFC145` | `#8A5A00` | `#FFD57A` |
+| Proposal | `#F78C6B` | `#A8431F` | `#FBAE96` |
+| Negotiation | `#118AB2` | `#0C6A8A` | `#6FC3E0` |
+| Won | `#036B50` | `#036B50` | `#6EE7C5` |
+| Lost | `#9AAAB1` | `#4F6670` | `#9AAAB1` |
+| Late, overdue | `#EF476F` | `#B81E47` | `#FF8FA8` |
 
 Colour is never the only signal: stages are named, and late and overdue items carry a word as well.
 
@@ -223,6 +234,6 @@ Before each commit, lefthook formats the staged files, then runs the lint and ty
 On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) scans the git history with gitleaks, then runs `npm run check` on Ubuntu, with the Google Chrome on the runner. A run that fails in Playwright keeps its report, with the traces of the failed tests.
 
 - **pytest**: deal rules, each delete case, records and input checks, timelines, dashboard figures, moves and ordering, seeding and reset.
-- **Vitest**, with type checks: every screen and component against a pretend server, including forms, tables, charts, delete messages and moving cards by keyboard, and the formatting and board rules in `lib/`.
-- **Playwright**, in Google Chrome: each section end to end, restart and reset, dates west of UTC, empty and error states, and screenshots of the screens in `test-results/screens/`. Tests fail on unexpected console errors or warnings, and on any request that leaves the computer.
-- **By hand**: someone uses the app in a real browser the way a salesperson would, checks each screen by eye and confirms the console has no errors. Passing tests is necessary, but it isn't enough.
+- **Vitest**, with type checks: every screen and component against a pretend server, including forms, tables, charts, delete messages and moving cards by keyboard, the formatting and board rules in `lib/`, and the contrast of the dark mode's colour pairs.
+- **Playwright**, in Google Chrome: each section end to end, the light and dark toggle and that it is remembered after a reload, restart and reset, dates west of UTC, empty and error states, and screenshots of the screens in `test-results/screens/`. Tests fail on unexpected console errors or warnings, and on any request that leaves the computer.
+- **By hand**: someone uses the app in a real browser the way a salesperson would, checks each screen by eye in both modes and confirms the console has no errors. Passing tests is necessary, but it isn't enough.
