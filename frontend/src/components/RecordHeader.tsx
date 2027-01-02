@@ -23,7 +23,7 @@ export function RecordHeader({ back, title, onEdit, onDelete, children }: Props)
       </div>
       {children}
       <div className="push buttons">
-        <button type="button" className="button white" onClick={onEdit}>
+        <button type="button" className="button raised" onClick={onEdit}>
           <Pencil size={15} aria-hidden="true" />
           Edit
         </button>

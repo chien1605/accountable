@@ -3,16 +3,16 @@ import type { MonthWon } from "../api/types";
 import { money, monthName, shortMoney } from "../lib/format";
 import { ChartTip } from "./ChartTip";
 
-const LINE = "#04a77d";
+const LINE = "var(--sea-green-mid)";
 
 /** A dot on this month's point, with its figure above it. */
 function LatestDot({ cx, cy, value }: { cx: number; cy: number; value: number }) {
   return (
     <g>
       <circle cx={cx} cy={cy} r={11} fill={LINE} opacity={0.18} />
-      <circle cx={cx} cy={cy} r={5.5} fill={LINE} stroke="#fff" strokeWidth={2.5} />
-      <rect x={cx - 33} y={cy - 36} width={66} height={23} rx={7} fill="#073b4c" />
-      <text x={cx} y={cy - 20} textAnchor="middle" fill="#fff" className="chart-figure">
+      <circle cx={cx} cy={cy} r={5.5} fill={LINE} stroke="var(--surface)" strokeWidth={2.5} />
+      <rect x={cx - 33} y={cy - 36} width={66} height={23} rx={7} fill="var(--tip)" />
+      <text x={cx} y={cy - 20} textAnchor="middle" className="chart-figure on-tip">
         {shortMoney(value)}
       </text>
     </g>
@@ -30,11 +30,11 @@ export function RevenueLine({ months }: { months: MonthWon[] }) {
     >
       <defs>
         <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#06d6a0" stopOpacity={0.22} />
-          <stop offset="1" stopColor="#06d6a0" stopOpacity={0} />
+          <stop offset="0" stopColor="var(--sea-green)" stopOpacity={0.22} />
+          <stop offset="1" stopColor="var(--sea-green)" stopOpacity={0} />
         </linearGradient>
       </defs>
-      <CartesianGrid vertical={false} stroke="#e9eff1" />
+      <CartesianGrid vertical={false} stroke="var(--grid)" />
       {/* A band for each month, so that points sit in the middle of theirs. */}
       <XAxis
         dataKey="month"

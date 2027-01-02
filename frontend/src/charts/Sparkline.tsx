@@ -15,11 +15,11 @@ export function Sparkline({ values }: { values: number[] }) {
         <Line
           type="monotone"
           dataKey="value"
-          stroke="#04a77d"
+          stroke="var(--sea-green-mid)"
           strokeWidth={2.5}
           dot={({ key, index, cx, cy }) =>
             index === values.length - 1 ? (
-              <circle key={key} cx={cx} cy={cy} r={3.5} fill="#04a77d" />
+              <circle key={key} cx={cx} cy={cy} r={3.5} fill="var(--sea-green-mid)" />
             ) : (
               <g key={key} />
             )

@@ -13,7 +13,7 @@ export function ProbabilityRing({ value, colour, size = 17, width = 3 }: Props) 
   };
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle {...circle} stroke="#e3eaec" />
+      <circle {...circle} stroke="var(--ring-track)" />
       {value > 0 && (
         <circle
           {...circle}

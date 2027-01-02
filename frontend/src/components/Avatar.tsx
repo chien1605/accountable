@@ -1,15 +1,10 @@
-// A name always gets the same colour. Raspberry is left out because it means an alert.
-const TINTS = [
-  ["#cff5e9", "#036b50"],
-  ["#ffedc2", "#7a4f00"],
-  ["#fdddd3", "#9a3a18"],
-  ["#d2ebf3", "#0a5a76"],
-  ["#dde5e8", "#073b4c"],
-];
+// A name always gets the same colour: one of the classes tint-1 to tint-5 in app.css.
+// Raspberry is left out because it means an alert.
+const TINTS = 5;
 
-function tint(name: string): string[] {
+function tint(name: string): string {
   const hash = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  return TINTS[hash % TINTS.length];
+  return `tint-${(hash % TINTS) + 1}`;
 }
 
 function initials(name: string): string {
@@ -22,17 +17,14 @@ function initials(name: string): string {
 
 /** Initials in a circle for a person, in a square for an organization. */
 export function Avatar({ name, size = 28, square }: { name: string; size?: number; square?: boolean }) {
-  const [background, color] = tint(name);
   return (
     <span
-      className="avatar"
+      className={`avatar ${tint(name)}`}
       aria-hidden="true"
       style={{
         width: size,
         height: size,
         fontSize: Math.round(size * 0.38),
-        background,
-        color,
         borderRadius: square ? Math.round(size * 0.28) : "50%",
       }}
     >

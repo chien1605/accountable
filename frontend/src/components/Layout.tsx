@@ -1,5 +1,6 @@
 import { Briefcase, Building2, LayoutDashboard, SquareKanban, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
+import { ThemeToggle } from "./ThemeToggle";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -12,7 +13,7 @@ const SECTIONS = [
 function Logo() {
   return (
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-      <rect width="34" height="34" rx="10" fill="var(--ink)" />
+      <rect width="34" height="34" rx="10" fill="var(--midnight)" />
       <path
         d="M9 18.5 14.5 24 25 11"
         fill="none"
@@ -42,6 +43,7 @@ export function Layout() {
             </NavLink>
           ))}
         </div>
+        <ThemeToggle />
         <p className="tagline">Know what to do next.</p>
       </nav>
       <main className="page">

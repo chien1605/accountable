@@ -40,7 +40,7 @@ export function StageDonut({ stages, total }: { stages: StageFigures[]; total: n
             outerRadius="100%"
             startAngle={90}
             endAngle={-270}
-            stroke="#fff"
+            stroke="var(--surface)"
             strokeWidth={3}
           />
           <Tooltip content={<StageTip />} />

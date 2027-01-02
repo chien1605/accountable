@@ -1,4 +1,5 @@
-/* Brand colours and fonts. The fonts ship with the app so it works offline. */
+/* Brand colours, for light and dark mode, and fonts. This is the only place a colour is
+   written. The fonts ship with the app so it works offline. */
 @import "@fontsource/instrument-sans/400.css";
 @import "@fontsource/instrument-sans/500.css";
 @import "@fontsource/instrument-sans/600.css";
@@ -9,32 +10,134 @@
 @import "@fontsource/jetbrains-mono/700.css";
 
 :root {
+  /* For large shapes. */
   --sea-green: #06d6a0;
   --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
   --raspberry: #ef476f;
-  --ink: #073b4c;
+  --sea-green-mid: #04a77d;
+  --midnight: #073b4c;
+  --won: #036b50;
+  --lost: #9aaab1;
 
-  /* Darker shades, for small text and behind white text. */
+  /* Text. The -ink shades are for small text. */
+  --ink: #073b4c;
+  --muted: #5b717b;
+  --placeholder: #757575;
   --sea-green-ink: #036b50;
   --marigold-ink: #8a5a00;
   --coral-ink: #a8431f;
   --cerulean-ink: #0c6a8a;
   --raspberry-ink: #b81e47;
 
-  --muted: #5b717b;
+  /* Delete buttons. The darker Raspberry keeps small white text readable. */
+  --danger: #b81e47;
+  --on-danger: #ffffff;
+
+  /* Surfaces. */
   --page: #f0f4f5;
+  --surface: #ffffff;
+  /* Lifted off its surface: a hovered Edit button, and a card being dragged. */
+  --lifted: #ffffff;
   --wash: #f6f9f9;
   --well: #e7edef;
   --mist: #cdd8db;
-  --white: #ffffff;
+
+  /* Tints behind icons, chips and late records. */
   --mint: #ddf8ee;
+  --gold-tint: #fff1d2;
+  --coral-tint: #fee5dd;
+  --cerulean-tint: #e1f1f6;
   --alert-tint: #fde8ed;
+  --late: #fff1f4;
+
+  /* Tooltips and badges. */
+  --tip: #073b4c;
+  --tip-text: #ffffff;
+
+  /* Charts and the board. */
+  --grid: #e9eff1;
+  --ring-track: #e3eaec;
+  --bar: #a9d5e3;
+  --bar-now: #0c6a8a;
+  --drag-outline: #93aeb7;
+
+  /* Avatars: a background and the initials on it. */
+  --avatar-1: #cff5e9;
+  --avatar-1-ink: #036b50;
+  --avatar-2: #ffedc2;
+  --avatar-2-ink: #7a4f00;
+  --avatar-3: #fdddd3;
+  --avatar-3-ink: #9a3a18;
+  --avatar-4: #d2ebf3;
+  --avatar-4-ink: #0a5a76;
+  --avatar-5: #dde5e8;
+  --avatar-5-ink: #073b4c;
+
+  /* Behind dialogs, and what shadows are made of. */
+  --backdrop: rgba(7, 59, 76, 0.45);
+  --shadow: #073b4c;
+  /* What hovering does to a button: darker here, lighter in dark mode. */
+  --hover-brightness: 0.96;
 
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --lift: 0 1px 2px rgba(7, 59, 76, 0.05), 0 12px 28px -18px rgba(7, 59, 76, 0.22);
+  --lift:
+    0 1px 2px color-mix(in srgb, var(--shadow) 5%, transparent),
+    0 12px 28px -18px color-mix(in srgb, var(--shadow) 22%, transparent);
+}
+
+/* Dark mode. A colour not named here is the same in both. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink: #cdd8db;
+  --muted: #94a9b1;
+  --placeholder: #94a9b1;
+  --sea-green-ink: #6ee7c5;
+  --marigold-ink: #ffd57a;
+  --coral-ink: #fbae96;
+  --cerulean-ink: #6fc3e0;
+  --raspberry-ink: #ff8fa8;
+
+  --page: #04232e;
+  --surface: #000000;
+  --lifted: #0d2f3b;
+  --wash: #081a21;
+  --well: #02171e;
+  --mist: #3b5a65;
+
+  --mint: #0a3a2d;
+  --gold-tint: #3a2d0a;
+  --coral-tint: #432116;
+  --cerulean-tint: #0a3446;
+  --alert-tint: #45131f;
+  --late: #2a0c14;
+
+  --tip: #cdd8db;
+  --tip-text: #04232e;
+
+  --grid: #142d36;
+  --ring-track: #24424d;
+  --bar: #1c4a5c;
+  --bar-now: #6fc3e0;
+  --drag-outline: #4d7480;
+
+  --avatar-1: #0c3d30;
+  --avatar-1-ink: #6ee7c5;
+  --avatar-2: #40320c;
+  --avatar-2-ink: #ffd57a;
+  --avatar-3: #47251a;
+  --avatar-3-ink: #fbae96;
+  --avatar-4: #0c384a;
+  --avatar-4-ink: #8fd3ec;
+  --avatar-5: #263b44;
+  --avatar-5-ink: #cdd8db;
+
+  --backdrop: rgba(7, 59, 76, 0.75);
+  --shadow: #000000;
+  --hover-brightness: 1.2;
 }

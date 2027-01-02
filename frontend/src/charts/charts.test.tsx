@@ -133,7 +133,7 @@ describe("DealsBars", () => {
     render(<DealsBars months={WON} />);
 
     const chart = chartCalled("Deals won per month");
-    const fills = [...chart.querySelectorAll("path[fill^='#']")].map((bar) => bar.getAttribute("fill"));
+    const fills = [...chart.querySelectorAll("path[fill^='var(']")].map((bar) => bar.getAttribute("fill"));
 
     expect(fills).toHaveLength(3);
     expect(fills[1]).toBe(fills[0]);
@@ -177,13 +177,14 @@ const STAGES: StageFigures[] = [
 ];
 
 describe("StageDonut", () => {
-  const slices = () => [...chartCalled("Open pipeline by stage").querySelectorAll("path[fill^='#']")];
+  const slices = () => [...chartCalled("Open pipeline by stage").querySelectorAll("path[fill^='var(']")];
 
   it("has a slice in its stage's colour for each stage with value", () => {
     render(<StageDonut stages={STAGES} total={40000} />);
 
     // New and Proposal, in the brand colours of the spec.
-    expect(slices().map((slice) => slice.getAttribute("fill"))).toEqual(["#06d6a0", "#f78c6b"]);
+    const fills = slices().map((slice) => slice.getAttribute("fill"));
+    expect(fills).toEqual(["var(--sea-green)", "var(--coral)"]);
     expect(screen.getByText("Open")).toBeInTheDocument();
     expect(screen.getByText("$40k")).toBeInTheDocument();
   });

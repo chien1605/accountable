@@ -1,6 +1,6 @@
 // Success criterion 2: changes outlast the app, and the reset command undoes them.
 import { expect, resetData, startApp, stopApp, test } from "./app";
-import { dialog, table } from "./ui";
+import { chooseDarkMode, dialog, table } from "./ui";
 
 test("changes survive stopping and starting the app, and reset brings the sample data back", async ({
   page,
@@ -31,4 +31,22 @@ test("changes survive stopping and starting the app, and reset brings the sample
   await expect(organizations.row("Zenith Supplies")).toHaveCount(0);
   await expect(organizations.row("Fern Creative")).toHaveCount(1);
   await expect(organizations.rows).toHaveCount(12);
+});
+
+test("the choice of dark mode survives stopping and starting the app, and reset", async ({ page }) => {
+  await chooseDarkMode(page);
+  const chosen = async () => {
+    await expect(page.getByRole("button", { name: "Light mode" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  };
+
+  await page.goto("about:blank");
+  await stopApp();
+  await startApp();
+  await page.goto("/");
+  await chosen();
+
+  resetData();
+  await page.reload();
+  await chosen();
 });

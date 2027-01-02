@@ -75,4 +75,10 @@ describe("App", () => {
 
     expect(screen.getByRole("main")).toHaveTextContent("There is no page at this address.");
   });
+
+  it.each(["/", "/nowhere"])("has the light and dark toggle in the sidebar at %s", (path) => {
+    open(path);
+
+    expect(sidebar().getByRole("button", { name: "Dark mode" })).toBeInTheDocument();
+  });
 });

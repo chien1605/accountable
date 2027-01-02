@@ -22,8 +22,8 @@ describe("Avatar", () => {
     const first = avatar("Maria Lopez");
     const again = avatar("Maria Lopez", { size: 40, square: true });
 
-    expect(again.style.background).toBe(first.style.background);
-    expect(again.style.color).toBe(first.style.color);
+    expect(first.className).toMatch(/\btint-[1-5]\b/);
+    expect(again.className).toBe(first.className);
   });
 
   it("is a circle for a person and a rounded square for an organization", () => {

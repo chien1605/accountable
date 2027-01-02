@@ -34,3 +34,31 @@ export function dialog(page: Page) {
     },
   };
 }
+
+/** Every screen. A record's page is reached by the link to it on its section's screen. */
+export const SCREENS: [name: string, path: string, link?: string][] = [
+  ["dashboard", "/"],
+  ["organizations", "/organizations"],
+  ["organization", "/organizations", "Harbor Freight Lines"],
+  ["contacts", "/contacts"],
+  ["contact", "/contacts", "Priya Nair"],
+  ["deals", "/deals"],
+  ["deal", "/deals", "Route planning"],
+  ["pipeline", "/pipeline"],
+];
+
+export async function openScreen(page: Page, path: string, link?: string) {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  if (link) {
+    await page.getByRole("main").getByRole("link", { name: link, exact: true }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(link);
+    await page.waitForLoadState("networkidle");
+  }
+}
+
+/** As a person would. The browser keeps the choice for the rest of the test. */
+export async function chooseDarkMode(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dark mode" }).click();
+}

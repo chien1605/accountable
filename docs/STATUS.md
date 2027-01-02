@@ -34,6 +34,7 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - 2027-01-01: added three hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and for Claude Code a `check:quick` run at the end of each turn and a block on editing `.env`. The last two are in `.claude/`, so other coding agents don't get them.
 - 2027-01-01: added CI (`.github/workflows/ci.yml`): gitleaks, then `npm run check`, on every push. Its steps passed in an Ubuntu 26.04 container, the first run of the project on Linux. It has not run on GitHub yet.
 - 2027-01-02: added `docs/IMPROVE.md`: at Deploy, what went wrong on a change goes back into the instructions and checks.
+- 2027-01-02: added dark mode, all five phases of `docs/changes/dark-mode/plan.md`. A toggle at the bottom of the sidebar switches, and the browser remembers. Every colour is now a variable in `tokens.css`, and unit tests keep it that way and check the contrast of the dark pairs. Light mode matched pictures taken before the change, pixel for pixel, on every screen and dialog (toggle hidden) and in hover, tooltip and drag states. Screenshots of the dashboard and pipeline in both modes are in the change folder; `npm test` now pictures every screen in both.
 
 ### Known issues
 
@@ -46,11 +47,13 @@ Found while writing tests, not yet fixed.
 - The Website column sorts with the `https://` that it does not show.
 - The dashboard says "Up 0%" for a fall of under half a percent.
 - The overdue follow-ups card shows initials only, so a screen reader gets no names.
+- A late card on the pipeline whose date shows a year cuts off its probability, in both modes.
 
 ### Still to check
 
 - Criterion 8: a person uses every section and action in Chrome, with the console open. So far only scripts have driven it.
 - Criterion 7: look through the screens yourself.
+- Dark mode: open a date picker and a drop-down. Screenshots cannot show the popups the browser draws.
 - With the network off: `npm run dev`, then use the app. The tests only check that no request leaves `127.0.0.1`.
 - Mac: never run there. Linux: only the checks, in a container; nobody has used the app there.
 

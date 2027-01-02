@@ -7,7 +7,7 @@ export function DealsBars({ months }: { months: MonthWon[] }) {
   // This month stands out from the eleven before it.
   const data = months.map((month, i) => ({
     ...month,
-    fill: i === months.length - 1 ? "#0c6a8a" : "#a9d5e3",
+    fill: i === months.length - 1 ? "var(--bar-now)" : "var(--bar)",
   }));
   const most = Math.max(...months.map((month) => month.count));
   return (
@@ -20,7 +20,7 @@ export function DealsBars({ months }: { months: MonthWon[] }) {
       title="Deals won per month"
     >
       {/* A line at none and one at the best month. */}
-      <CartesianGrid vertical={false} stroke="#e9eff1" />
+      <CartesianGrid vertical={false} stroke="var(--grid)" />
       <XAxis
         dataKey="month"
         height={26}
@@ -38,7 +38,8 @@ export function DealsBars({ months }: { months: MonthWon[] }) {
           dataKey="count"
           position="top"
           className="chart-figure"
-          fill="#073b4c"
+          // Without this the figure takes its bar's colour, and CSS cannot override it.
+          fill="var(--ink)"
           formatter={(count) => count || ""}
         />
       </Bar>

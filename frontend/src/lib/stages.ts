@@ -11,14 +11,14 @@ export const USUAL_PROBABILITY: Record<Stage, number> = {
   Lost: 0,
 };
 
-/** `fill` is for large shapes, `ink` for small text. */
-export const STAGE_COLOURS: Record<Stage, { fill: string; ink: string }> = {
-  New: { fill: "#06d6a0", ink: "#036b50" },
-  Qualified: { fill: "#ffc145", ink: "#8a5a00" },
-  Proposal: { fill: "#f78c6b", ink: "#a8431f" },
-  Negotiation: { fill: "#118ab2", ink: "#0c6a8a" },
-  Won: { fill: "#036b50", ink: "#036b50" },
-  Lost: { fill: "#9aaab1", ink: "#4f6670" },
+/** `fill` is for large shapes. */
+export const STAGE_COLOURS: Record<Stage, { fill: string }> = {
+  New: { fill: "var(--sea-green)" },
+  Qualified: { fill: "var(--marigold)" },
+  Proposal: { fill: "var(--coral)" },
+  Negotiation: { fill: "var(--cerulean)" },
+  Won: { fill: "var(--won)" },
+  Lost: { fill: "var(--lost)" },
 };
 
 export function isOpen(stage: Stage): boolean {
