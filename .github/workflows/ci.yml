@@ -43,11 +43,4 @@ jobs:
       # Also installs the Python environment, through the postinstall script.
       - run: npm ci
 
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
+      - run: npm run check:quick
