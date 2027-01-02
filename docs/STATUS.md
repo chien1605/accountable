@@ -33,6 +33,7 @@ The MVP is built. All eight phases of `docs/changes/mvp/plan.md` are done, but i
 - 2027-01-01: added `npm run check`, `check:quick` and `format`. To pass them, split the two longest forms, fixed type errors in the backend and added frontend tests. TypeScript 7 does the type checks, and ESLint reads the code with TypeScript 6 (both are aliased in `package.json`) until typescript-eslint supports 7.
 - 2027-01-01: added three hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and for Claude Code a `check:quick` run at the end of each turn and a block on editing `.env`. The last two are in `.claude/`, so other coding agents don't get them.
 - 2027-01-01: added CI (`.github/workflows/ci.yml`): gitleaks, then `npm run check`, on every push. Its steps passed in an Ubuntu 26.04 container, the first run of the project on Linux. It has not run on GitHub yet.
+- 2027-01-02: added `docs/IMPROVE.md`: at Deploy, what went wrong on a change goes back into the instructions and checks.
 
 ### Known issues
 

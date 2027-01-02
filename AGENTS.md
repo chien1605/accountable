@@ -15,6 +15,8 @@ Of the change folders, read only the current change's, the one named after the b
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Testing
 
 `npm run check` runs every check: formatting (Prettier, ruff), lint (ESLint, ruff, with a complexity limit of 15 per function), types (tsc, ty), secrets (gitleaks) and `npm test`. They all run even if one fails, and the command fails if any of them does.
